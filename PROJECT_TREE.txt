@@ -442,6 +442,10 @@
 ├── src
 │   ├── ai
 │   │   ├── code
+│   │   │   ├── eval
+│   │   │   │   ├── metrics.js
+│   │   │   │   ├── oracle.js
+│   │   │   │   └── run.js
 │   │   │   ├── facts
 │   │   │   │   ├── index.js
 │   │   │   │   ├── python-tokens.js
@@ -452,7 +456,8 @@
 │   │   │   ├── ingest.js
 │   │   │   ├── round-trip.js
 │   │   │   ├── scan.js
-│   │   │   └── signature.js
+│   │   │   ├── signature.js
+│   │   │   └── translation.js
 │   │   ├── cache.js
 │   │   ├── client.js
 │   │   ├── config.js
@@ -606,6 +611,7 @@
 │   ├── ai-code-facts.test.js
 │   ├── ai-code-gold.test.js
 │   ├── ai-code-ingest.test.js
+│   ├── ai-eval-harness.test.js
 │   ├── ai-export-sandbox.test.js
 │   ├── ai-round-trip.test.js
 │   ├── ai-routes.test.js
@@ -752,6 +758,7 @@
 │   ├── read-only-isolation-persistence.spec.js
 │   └── smoke.spec.js
 ├── tools
+│   ├── ai-eval.mjs
 │   ├── analyze-css-cascade.mjs
 │   ├── build-code-import-gold.mjs
 │   ├── build-copilot-agent.mjs
