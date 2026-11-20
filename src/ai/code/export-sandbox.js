@@ -84,7 +84,7 @@ const asText = (value) =>
   typeof value === "string" ? value : String(value?.text ?? "");
 
 /**
- * { sql, python } for the audit, as ATLAS's export writes them.
+ * { sql, python, stepNumbers } for the audit, as ATLAS's export writes them.
  * The audit is copied, so the caller's object is never changed. `today`
  * fixes the export date in the header, for fixtures.
  */
@@ -114,6 +114,16 @@ export function exportAuditCode(
       vm.runInContext("buildAuditPythonScript()", context, {
         timeout: timeoutMs,
       }),
+    ),
+    // "2.1" → step id, numbered the way the export's "Step 2.1" comments are.
+    stepNumbers: Object.fromEntries(
+      JSON.parse(
+        vm.runInContext(
+          "JSON.stringify(hierarchicalStepEntries({ includeDisabled: false }).map((e) => [e.number, e.step.id]))",
+          context,
+          { timeout: timeoutMs },
+        ),
+      ),
     ),
   };
 }
