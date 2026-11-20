@@ -450,7 +450,9 @@
 │   │   │   │   └── sql.js
 │   │   │   ├── export-sandbox.js
 │   │   │   ├── ingest.js
-│   │   │   └── scan.js
+│   │   │   ├── round-trip.js
+│   │   │   ├── scan.js
+│   │   │   └── signature.js
 │   │   ├── cache.js
 │   │   ├── client.js
 │   │   ├── config.js
@@ -605,6 +607,7 @@
 │   ├── ai-code-gold.test.js
 │   ├── ai-code-ingest.test.js
 │   ├── ai-export-sandbox.test.js
+│   ├── ai-round-trip.test.js
 │   ├── ai-routes.test.js
 │   ├── app-version-git-hook.test.js
 │   ├── app-version-sync.test.js

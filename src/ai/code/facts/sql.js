@@ -349,6 +349,16 @@ function conditions(tokens) {
     }
     return null;
   };
+  // NOT ( … ) ranges: a condition inside an odd number of them is negated.
+  const notRanges = [];
+  tokens.forEach((t, i) => {
+    if (isWord(t, "NOT") && isPunct(tokens[i + 1], "("))
+      notRanges.push([i + 1, closeParen(tokens, i + 1)]);
+  });
+  const negatedAt = (i) =>
+    notRanges.filter(([from, to]) => i > from && i < to).length % 2 === 1;
+  const push = (i, condition) =>
+    out.push(negatedAt(i) ? { ...condition, negated: true } : condition);
   for (let i = 0; i < tokens.length; i += 1) {
     const t = tokens[i];
     if (
@@ -360,7 +370,7 @@ function conditions(tokens) {
       const inner = columnsIn(tokens.slice(i + 2, close));
       const tail = after(close + 1);
       inner.forEach((c) =>
-        out.push({
+        push(i, {
           column: c.name,
           qualifier: c.qualifier,
           op: tail?.op ?? null,
@@ -379,7 +389,7 @@ function conditions(tokens) {
     }
     const tail = after(chain.end);
     const c = columnOf(chain);
-    out.push({
+    push(i, {
       column: c.name,
       qualifier: c.qualifier,
       op: tail?.op ?? null,
@@ -401,11 +411,29 @@ function splitAt(tokens, test) {
   return parts.filter((part) => part.length);
 }
 
+/** The tests in every CASE WHEN … THEN of an expression. */
+function caseTests(tokens) {
+  const out = [];
+  tokens.forEach((t, i) => {
+    if (!isWord(t, "WHEN")) return;
+    let depth = 0;
+    let end = i + 1;
+    for (; end < tokens.length; end += 1) {
+      if (isPunct(tokens[end], "(")) depth += 1;
+      else if (isPunct(tokens[end], ")")) depth -= 1;
+      else if (depth === 0 && isWord(tokens[end], "THEN")) break;
+    }
+    out.push(...conditions(tokens.slice(i + 1, end)));
+  });
+  return out;
+}
+
 function selectItem(tokens) {
   const t0 = tokens[0];
   const last = tokens.at(-1);
   const item = { name: null, star: false, expression: false, case: false };
   item.case = tokens.some((t) => isWord(t, "CASE"));
+  if (item.case) item.when = caseTests(tokens);
   item.columns = columnsIn(tokens).map((c) => c.name);
   item.functions = functionsIn(tokens);
   if (tokens.length === 1 && t0.type === "op" && t0.raw === "*")
@@ -735,6 +763,7 @@ function analyzeUpdate(tokens) {
         name: target ? columnOf(target).name : null,
         expression: true,
         case: expression.some((t) => isWord(t, "CASE")),
+        when: caseTests(expression),
         columns: columnsIn(expression).map((c) => c.name),
         functions: functionsIn(expression),
       });

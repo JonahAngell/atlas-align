@@ -283,3 +283,38 @@ test("G1: ATLAS's own pandas export reads without flags", () => {
     assert.deepEqual(facts.flags, [], audit.name);
   }
 });
+
+test("negated tests: NOT (…), ~, CASE WHEN and reused mask names", () => {
+  const sql = sqlFacts(
+    "SELECT CASE WHEN [a] NOT IN ('1', '2') THEN 'x' END AS [Flag]\nFROM t\nWHERE NOT ([b] <> 1) AND [c] = 2",
+  ).statements.find((s) => s.kind === "select");
+  assert.deepEqual(
+    sql.where.map((c) => [c.column, Boolean(c.negated)]),
+    [
+      ["b", true],
+      ["c", false],
+    ],
+  );
+  assert.equal(sql.outputs[0].when[0].column, "a");
+
+  const py = pythonFacts(
+    [
+      'mask = ~df["a"].isin(["1", "2"]) & (df["b"] != "1")',
+      'x = ~(df["c"].str.contains("D"))',
+      "mask = the run date",
+      "df = df[~mask]",
+      'existing = df.loc[mask, "Error Message"]',
+    ].join("\n"),
+  ).statements;
+  assert.deepEqual(
+    py[0].conditions.map((c) => [c.column, Boolean(c.negated)]),
+    [
+      ["a", true],
+      ["b", false],
+    ],
+  );
+  assert.equal(py[1].conditions[0].negated, true);
+  // "mask = the run date" isn't a mask, so df[~mask] no longer filters on a.
+  assert.notEqual(py[3].kind, "filter");
+  assert.deepEqual(py[4].selects ?? [], []);
+});

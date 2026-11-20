@@ -187,12 +187,47 @@ function columnRefs(tokens) {
   return out;
 }
 
-/** Conditions in an expression: [{ column, op, value?, values?, compareColumn?, via? }]. */
+/**
+ * Token ranges under ~: ~(…) to its closing paren, ~df["a"].isin(…) to the
+ * next & or | at the same depth.
+ */
+function negatedRanges(tokens) {
+  const ranges = [];
+  tokens.forEach((t, i) => {
+    if (t.raw !== "~") return;
+    if (isP(tokens[i + 1], "(")) {
+      ranges.push([i + 1, closing(tokens, i + 1)]);
+      return;
+    }
+    let depth = 0;
+    let end = i + 1;
+    for (; end < tokens.length; end += 1) {
+      const raw = tokens[end].raw;
+      if (isP(tokens[end], "(") || isP(tokens[end], "[")) depth += 1;
+      else if (isP(tokens[end], ")") || isP(tokens[end], "]")) {
+        if (depth === 0) break;
+        depth -= 1;
+      } else if (depth === 0 && (raw === "&" || raw === "|")) break;
+    }
+    ranges.push([i + 1, end - 1]);
+  });
+  return ranges;
+}
+
+/** Conditions in an expression: [{ column, op, value?, values?, compareColumn?, via?, negated? }]. */
 function conditions(tokens, masks = new Map()) {
-  const out = [];
+  const found = [];
   const refs = columnRefs(tokens);
+  const ranges = negatedRanges(tokens);
+  const negatedAt = (i) =>
+    ranges.filter(([from, to]) => from <= i && i <= to).length % 2 === 1;
+  const out = {
+    push: (cond) => found.push(cond),
+  };
   let negate = false;
   refs.forEach((ref) => {
+    out.push = (cond) =>
+      found.push(negatedAt(ref.at) ? { ...cond, negated: true } : cond);
     let j = ref.end;
     const via = [];
     // Skip transforms such as .str.strip(), .astype(str), .fillna("")
@@ -287,14 +322,18 @@ function conditions(tokens, masks = new Map()) {
   tokens.forEach((t, i) => {
     if (!isName(t) || !masks.has(t.raw)) return;
     if (isP(tokens[i + 1], "[") || isP(tokens[i - 1], ".")) return;
-    negate = tokens[i - 1]?.raw === "~";
-    masks
-      .get(t.raw)
-      .forEach((c) =>
-        out.push({ ...c, ...(negate ? { negated: true } : {}), mask: t.raw }),
-      );
+    negate = negatedAt(i);
+    masks.get(t.raw).forEach((c) => {
+      const flipped = negate !== Boolean(c.negated);
+      const { negated: _was, ...rest } = c;
+      found.push({
+        ...rest,
+        ...(flipped ? { negated: true } : {}),
+        mask: t.raw,
+      });
+    });
   });
-  return out;
+  return found;
 }
 
 /** a.b.c(...) chains: every .method( in the tokens, with its arguments. */
@@ -632,10 +671,28 @@ function analyzeLine(entry, facts, state) {
         isName(t, "loc") && isP(rhs[i + 1], "[") && isP(rhs[i - 1], "."),
     );
     const cond = conditions(rhs, state.masks);
+    // A reassigned name is no longer the mask it was.
+    state.masks.delete(written.variable);
     if (isFilter || (locFilter > 0 && cond.length)) {
       st.kind = "filter";
       st.source = rhs[0]?.raw;
       st.conditions = cond;
+      // df.loc[mask, "col"] reads one column for some rows; the frame
+      // itself is not filtered.
+      if (locFilter > 0) {
+        const open = locFilter + 1;
+        const inner = rhs.slice(open + 1, closing(rhs, open));
+        let depth = 0;
+        const comma = inner.findIndex((t) => {
+          if (isP(t, "(") || isP(t, "[") || isP(t, "{")) depth += 1;
+          else if (isP(t, ")") || isP(t, "]") || isP(t, "}")) depth -= 1;
+          return depth === 0 && isP(t, ",");
+        });
+        if (comma >= 0) {
+          const picked = list(value(inner.slice(comma + 1)));
+          if (picked.length) st.selects = picked;
+        }
+      }
     } else if (cond.length && calls.every((c) => MASK_METHODS.has(c.name))) {
       st.kind = "mask";
       st.conditions = cond;
