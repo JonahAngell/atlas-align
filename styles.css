@@ -3010,6 +3010,14 @@ body.dark .join-venn-area-label {
   grid-column: 1 / -1;
 }
 
+.step-type-brief-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
 .display-text-preview {
   padding: 10px 12px;
   border: 1px solid var(--border);

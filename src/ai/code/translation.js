@@ -79,8 +79,8 @@ const stepField = (params) =>
 /**
  * { audit, stepSpans } for a TranslationResult. Steps keep the result's
  * order; parentRef and branch give the tree. A step_type_needed placeholder
- * stays in the audit (as a disabled step) so its notes can be shown, but
- * isn't exported.
+ * is an ordinary step: the code export writes it as a "TODO (step type
+ * needed)" comment.
  */
 export function resultToAudit(result, { name = "Imported code" } = {}) {
   const types = stepTypeDefinitions();
@@ -115,17 +115,16 @@ export function resultToAudit(result, { name = "Imported code" } = {}) {
         typeof step.conditions_json === "string"
           ? step.conditions_json
           : JSON.stringify(step.conditions_json);
-    const placeholder = step.step_type === STEP_TYPE_NEEDED;
     const id = stepId(step.ref);
     stepSpans[id] = (step.spans || []).map((span) => ({ ...span }));
     return {
       id,
-      enabled: !placeholder,
+      enabled: true,
       parentId: step.parentRef ? stepId(step.parentRef) : null,
       branchType: step.branch || "root",
       sortOrder: index + 1,
       title: step.title || "",
-      type: placeholder ? "transform" : types.get(step.step_type)?.legacyType,
+      type: types.get(step.step_type)?.legacyType,
       step_type: step.step_type,
       source: stepSource(params),
       field: stepField(params),

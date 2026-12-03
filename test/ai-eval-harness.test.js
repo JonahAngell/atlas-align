@@ -110,7 +110,8 @@ test("resultToAudit maps refs, step types and placeholders", () => {
   assert.equal(elseStep.parentId, ifStep.id);
   assert.equal(elseStep.branchType, "else");
   assert.equal(elseStep.params.parent_if_step_id, ifStep.id);
-  assert.equal(placeholder.enabled, false);
+  assert.equal(placeholder.enabled, true);
+  assert.equal(placeholder.type, "transform");
   assert.equal(stepTypeDefinitions().get("join").legacyType, "join");
 });
 
