@@ -123,169 +123,6 @@
             },
             {
               "ref": "s2",
-              "parentRef": null,
-              "branch": "root",
-              "step_type": "reference_source",
-              "title": "Reference sensitive_churnover",
-              "params": {
-                "source_alias": "sensitive_churnover",
-                "source_file": "sensitive_churnover"
-              },
-              "spans": [
-                {
-                  "file": "f1",
-                  "from": 53,
-                  "to": 57
-                }
-              ],
-              "confidence": "high",
-              "note": ""
-            },
-            {
-              "ref": "s3",
-              "parentRef": null,
-              "branch": "root",
-              "step_type": "join",
-              "title": "Join",
-              "params": {
-                "join_type": "LEFT JOIN",
-                "left_alias": "sap.hi0256",
-                "left_field": "persno",
-                "left_source": "HI0256_Maseke",
-                "right_alias": "sensitive_churnover",
-                "right_field": "persno",
-                "right_source": "sensitive_churnover"
-              },
-              "spans": [
-                {
-                  "file": "f1",
-                  "from": 100,
-                  "to": 108
-                }
-              ],
-              "confidence": "high",
-              "note": ""
-            },
-            {
-              "ref": "s4",
-              "parentRef": null,
-              "branch": "root",
-              "step_type": "create_column",
-              "title": "Create Column",
-              "params": {
-                "column_name": "Error Message",
-                "source_alias": "Calculated Field",
-                "source_file": "",
-                "value_mode": "Static value"
-              },
-              "spans": [
-                {
-                  "file": "f1",
-                  "from": 109,
-                  "to": 114
-                }
-              ],
-              "confidence": "high",
-              "note": ""
-            },
-            {
-              "ref": "s5",
-              "parentRef": null,
-              "branch": "root",
-              "step_type": "if_then",
-              "title": "IF / THEN",
-              "params": {
-                "compare_value": "run_date",
-                "conditions_json": "[{\"id\":\"condition::existing::0\",\"connector\":\"IF\",\"sourceFile\":\"sensitive_churnover\",\"sourceAlias\":\"sensitive_churnover\",\"fieldName\":\"start_date\",\"operator\":\"is greater than\",\"valueMode\":\"values\",\"compareValue\":\"run_date\",\"compareSourceFile\":\"\",\"compareSourceAlias\":\"\",\"compareFieldName\":\"\",\"expression\":\"\"}]",
-                "left_alias": "sensitive_churnover",
-                "left_field": "start_date",
-                "left_source": "sensitive_churnover",
-                "operator": "is greater than",
-                "then_action": "",
-                "then_action_type": "do_not_display",
-                "then_output_column": "Error Message",
-                "then_target_column": "",
-                "then_text": "",
-                "then_value_field": "",
-                "then_value_source_alias": "",
-                "then_value_source_file": ""
-              },
-              "spans": [
-                {
-                  "file": "f1",
-                  "from": 115,
-                  "to": 122
-                }
-              ],
-              "confidence": "high",
-              "note": ""
-            },
-            {
-              "ref": "s6",
-              "parentRef": null,
-              "branch": "root",
-              "step_type": "if_then",
-              "title": "IF / THEN",
-              "params": {
-                "compare_value": "90",
-                "conditions_json": "[{\"id\":\"condition::existing::0\",\"connector\":\"IF\",\"sourceFile\":\"Created Columns\",\"sourceAlias\":\"Created Columns\",\"fieldName\":\"Days on Leave\",\"operator\":\"is greater than\",\"valueMode\":\"values\",\"compareValue\":\"90\",\"compareSourceFile\":\"\",\"compareSourceAlias\":\"\",\"compareFieldName\":\"\",\"expression\":\"\"}]",
-                "left_alias": "Created Columns",
-                "left_field": "Days on Leave",
-                "left_source": "Created Columns",
-                "operator": "is greater than",
-                "then_action": "",
-                "then_action_type": "display_text",
-                "then_output_column": "Error Message",
-                "then_target_column": "",
-                "then_text": "Over 90 Days on Leave",
-                "then_value_field": "",
-                "then_value_source_alias": "",
-                "then_value_source_file": ""
-              },
-              "spans": [
-                {
-                  "file": "f1",
-                  "from": 123,
-                  "to": 128
-                }
-              ],
-              "confidence": "high",
-              "note": ""
-            },
-            {
-              "ref": "s7",
-              "parentRef": null,
-              "branch": "root",
-              "step_type": "if_then",
-              "title": "IF / THEN",
-              "params": {
-                "compare_value": "",
-                "conditions_json": "[{\"id\":\"condition::existing::0\",\"connector\":\"IF\",\"sourceFile\":\"Created Columns\",\"sourceAlias\":\"Created Columns\",\"fieldName\":\"Error Message\",\"operator\":\"is blank\",\"valueMode\":\"blank\",\"compareValue\":\"\",\"compareSourceFile\":\"\",\"compareSourceAlias\":\"\",\"compareFieldName\":\"\",\"expression\":\"\"}]",
-                "left_alias": "Created Columns",
-                "left_field": "Error Message",
-                "left_source": "Created Columns",
-                "operator": "is blank",
-                "then_action": "",
-                "then_action_type": "do_not_display",
-                "then_output_column": "",
-                "then_target_column": "",
-                "then_text": "",
-                "then_value_field": "",
-                "then_value_source_alias": "",
-                "then_value_source_file": ""
-              },
-              "spans": [
-                {
-                  "file": "f1",
-                  "from": 129,
-                  "to": 140
-                }
-              ],
-              "confidence": "high",
-              "note": ""
-            },
-            {
-              "ref": "s8",
               "parentRef": "s1",
               "branch": "then",
               "step_type": "format_field",
@@ -306,7 +143,7 @@
               "note": ""
             },
             {
-              "ref": "s9",
+              "ref": "s3",
               "parentRef": "s1",
               "branch": "then",
               "step_type": "if_then",
@@ -340,7 +177,7 @@
               "note": ""
             },
             {
-              "ref": "s10",
+              "ref": "s4",
               "parentRef": "s1",
               "branch": "then",
               "step_type": "if_then",
@@ -374,8 +211,28 @@
               "note": ""
             },
             {
-              "ref": "s11",
-              "parentRef": "s2",
+              "ref": "s5",
+              "parentRef": null,
+              "branch": "root",
+              "step_type": "reference_source",
+              "title": "Reference sensitive_churnover",
+              "params": {
+                "source_alias": "sensitive_churnover",
+                "source_file": "sensitive_churnover"
+              },
+              "spans": [
+                {
+                  "file": "f1",
+                  "from": 53,
+                  "to": 57
+                }
+              ],
+              "confidence": "high",
+              "note": ""
+            },
+            {
+              "ref": "s6",
+              "parentRef": "s5",
               "branch": "then",
               "step_type": "create_column",
               "title": "Create Column",
@@ -397,8 +254,8 @@
               "note": ""
             },
             {
-              "ref": "s12",
-              "parentRef": "s2",
+              "ref": "s7",
+              "parentRef": "s5",
               "branch": "then",
               "step_type": "format_field",
               "title": "Format Field",
@@ -418,8 +275,8 @@
               "note": ""
             },
             {
-              "ref": "s13",
-              "parentRef": "s2",
+              "ref": "s8",
+              "parentRef": "s5",
               "branch": "then",
               "step_type": "format_field",
               "title": "Format Field",
@@ -440,8 +297,8 @@
               "note": ""
             },
             {
-              "ref": "s14",
-              "parentRef": "s2",
+              "ref": "s9",
+              "parentRef": "s5",
               "branch": "then",
               "step_type": "if_then",
               "title": "IF / THEN",
@@ -474,8 +331,8 @@
               "note": ""
             },
             {
-              "ref": "s15",
-              "parentRef": "s2",
+              "ref": "s10",
+              "parentRef": "s5",
               "branch": "then",
               "step_type": "sort_records",
               "title": "Sort Records",
@@ -496,8 +353,8 @@
               "note": ""
             },
             {
-              "ref": "s16",
-              "parentRef": "s2",
+              "ref": "s11",
+              "parentRef": "s5",
               "branch": "then",
               "step_type": "remove_duplicates",
               "title": "Remove Duplicates",
@@ -511,6 +368,149 @@
                   "file": "f1",
                   "from": 88,
                   "to": 99
+                }
+              ],
+              "confidence": "high",
+              "note": ""
+            },
+            {
+              "ref": "s12",
+              "parentRef": null,
+              "branch": "root",
+              "step_type": "join",
+              "title": "Join",
+              "params": {
+                "join_type": "LEFT JOIN",
+                "left_alias": "sap.hi0256",
+                "left_field": "persno",
+                "left_source": "HI0256_Maseke",
+                "right_alias": "sensitive_churnover",
+                "right_field": "persno",
+                "right_source": "sensitive_churnover"
+              },
+              "spans": [
+                {
+                  "file": "f1",
+                  "from": 100,
+                  "to": 108
+                }
+              ],
+              "confidence": "high",
+              "note": ""
+            },
+            {
+              "ref": "s13",
+              "parentRef": null,
+              "branch": "root",
+              "step_type": "create_column",
+              "title": "Create Column",
+              "params": {
+                "column_name": "Error Message",
+                "source_alias": "Calculated Field",
+                "source_file": "",
+                "value_mode": "Static value"
+              },
+              "spans": [
+                {
+                  "file": "f1",
+                  "from": 109,
+                  "to": 114
+                }
+              ],
+              "confidence": "high",
+              "note": ""
+            },
+            {
+              "ref": "s14",
+              "parentRef": null,
+              "branch": "root",
+              "step_type": "if_then",
+              "title": "IF / THEN",
+              "params": {
+                "compare_value": "run_date",
+                "conditions_json": "[{\"id\":\"condition::existing::0\",\"connector\":\"IF\",\"sourceFile\":\"sensitive_churnover\",\"sourceAlias\":\"sensitive_churnover\",\"fieldName\":\"start_date\",\"operator\":\"is greater than\",\"valueMode\":\"values\",\"compareValue\":\"run_date\",\"compareSourceFile\":\"\",\"compareSourceAlias\":\"\",\"compareFieldName\":\"\",\"expression\":\"\"}]",
+                "left_alias": "sensitive_churnover",
+                "left_field": "start_date",
+                "left_source": "sensitive_churnover",
+                "operator": "is greater than",
+                "then_action": "",
+                "then_action_type": "do_not_display",
+                "then_output_column": "Error Message",
+                "then_target_column": "",
+                "then_text": "",
+                "then_value_field": "",
+                "then_value_source_alias": "",
+                "then_value_source_file": ""
+              },
+              "spans": [
+                {
+                  "file": "f1",
+                  "from": 115,
+                  "to": 122
+                }
+              ],
+              "confidence": "high",
+              "note": ""
+            },
+            {
+              "ref": "s15",
+              "parentRef": null,
+              "branch": "root",
+              "step_type": "if_then",
+              "title": "IF / THEN",
+              "params": {
+                "compare_value": "90",
+                "conditions_json": "[{\"id\":\"condition::existing::0\",\"connector\":\"IF\",\"sourceFile\":\"Created Columns\",\"sourceAlias\":\"Created Columns\",\"fieldName\":\"Days on Leave\",\"operator\":\"is greater than\",\"valueMode\":\"values\",\"compareValue\":\"90\",\"compareSourceFile\":\"\",\"compareSourceAlias\":\"\",\"compareFieldName\":\"\",\"expression\":\"\"}]",
+                "left_alias": "Created Columns",
+                "left_field": "Days on Leave",
+                "left_source": "Created Columns",
+                "operator": "is greater than",
+                "then_action": "",
+                "then_action_type": "display_text",
+                "then_output_column": "Error Message",
+                "then_target_column": "",
+                "then_text": "Over 90 Days on Leave",
+                "then_value_field": "",
+                "then_value_source_alias": "",
+                "then_value_source_file": ""
+              },
+              "spans": [
+                {
+                  "file": "f1",
+                  "from": 123,
+                  "to": 128
+                }
+              ],
+              "confidence": "high",
+              "note": ""
+            },
+            {
+              "ref": "s16",
+              "parentRef": null,
+              "branch": "root",
+              "step_type": "if_then",
+              "title": "IF / THEN",
+              "params": {
+                "compare_value": "",
+                "conditions_json": "[{\"id\":\"condition::existing::0\",\"connector\":\"IF\",\"sourceFile\":\"Created Columns\",\"sourceAlias\":\"Created Columns\",\"fieldName\":\"Error Message\",\"operator\":\"is blank\",\"valueMode\":\"blank\",\"compareValue\":\"\",\"compareSourceFile\":\"\",\"compareSourceAlias\":\"\",\"compareFieldName\":\"\",\"expression\":\"\"}]",
+                "left_alias": "Created Columns",
+                "left_field": "Error Message",
+                "left_source": "Created Columns",
+                "operator": "is blank",
+                "then_action": "",
+                "then_action_type": "do_not_display",
+                "then_output_column": "",
+                "then_target_column": "",
+                "then_text": "",
+                "then_value_field": "",
+                "then_value_source_alias": "",
+                "then_value_source_file": ""
+              },
+              "spans": [
+                {
+                  "file": "f1",
+                  "from": 129,
+                  "to": 140
                 }
               ],
               "confidence": "high",
@@ -693,169 +693,6 @@
             },
             {
               "ref": "s2",
-              "parentRef": null,
-              "branch": "root",
-              "step_type": "reference_source",
-              "title": "Reference sensitive_churnover",
-              "params": {
-                "source_alias": "sensitive_churnover",
-                "source_file": "sensitive_churnover"
-              },
-              "spans": [
-                {
-                  "file": "f1",
-                  "from": 90,
-                  "to": 92
-                }
-              ],
-              "confidence": "high",
-              "note": ""
-            },
-            {
-              "ref": "s3",
-              "parentRef": null,
-              "branch": "root",
-              "step_type": "join",
-              "title": "Join",
-              "params": {
-                "join_type": "LEFT JOIN",
-                "left_alias": "sap.hi0256",
-                "left_field": "persno",
-                "left_source": "HI0256_Maseke",
-                "right_alias": "sensitive_churnover",
-                "right_field": "persno",
-                "right_source": "sensitive_churnover"
-              },
-              "spans": [
-                {
-                  "file": "f1",
-                  "from": 114,
-                  "to": 116
-                }
-              ],
-              "confidence": "high",
-              "note": ""
-            },
-            {
-              "ref": "s4",
-              "parentRef": null,
-              "branch": "root",
-              "step_type": "create_column",
-              "title": "Create Column",
-              "params": {
-                "column_name": "Error Message",
-                "source_alias": "Calculated Field",
-                "source_file": "",
-                "value_mode": "Static value"
-              },
-              "spans": [
-                {
-                  "file": "f1",
-                  "from": 117,
-                  "to": 119
-                }
-              ],
-              "confidence": "high",
-              "note": ""
-            },
-            {
-              "ref": "s5",
-              "parentRef": null,
-              "branch": "root",
-              "step_type": "if_then",
-              "title": "IF / THEN",
-              "params": {
-                "compare_value": "run_date",
-                "conditions_json": "[{\"id\":\"condition::existing::0\",\"connector\":\"IF\",\"sourceFile\":\"sensitive_churnover\",\"sourceAlias\":\"sensitive_churnover\",\"fieldName\":\"start_date\",\"operator\":\"is greater than\",\"valueMode\":\"values\",\"compareValue\":\"run_date\",\"compareSourceFile\":\"\",\"compareSourceAlias\":\"\",\"compareFieldName\":\"\",\"expression\":\"\"}]",
-                "left_alias": "sensitive_churnover",
-                "left_field": "start_date",
-                "left_source": "sensitive_churnover",
-                "operator": "is greater than",
-                "then_action": "",
-                "then_action_type": "do_not_display",
-                "then_output_column": "Error Message",
-                "then_target_column": "",
-                "then_text": "",
-                "then_value_field": "",
-                "then_value_source_alias": "",
-                "then_value_source_file": ""
-              },
-              "spans": [
-                {
-                  "file": "f1",
-                  "from": 120,
-                  "to": 124
-                }
-              ],
-              "confidence": "high",
-              "note": ""
-            },
-            {
-              "ref": "s6",
-              "parentRef": null,
-              "branch": "root",
-              "step_type": "if_then",
-              "title": "IF / THEN",
-              "params": {
-                "compare_value": "90",
-                "conditions_json": "[{\"id\":\"condition::existing::0\",\"connector\":\"IF\",\"sourceFile\":\"Created Columns\",\"sourceAlias\":\"Created Columns\",\"fieldName\":\"Days on Leave\",\"operator\":\"is greater than\",\"valueMode\":\"values\",\"compareValue\":\"90\",\"compareSourceFile\":\"\",\"compareSourceAlias\":\"\",\"compareFieldName\":\"\",\"expression\":\"\"}]",
-                "left_alias": "Created Columns",
-                "left_field": "Days on Leave",
-                "left_source": "Created Columns",
-                "operator": "is greater than",
-                "then_action": "",
-                "then_action_type": "display_text",
-                "then_output_column": "Error Message",
-                "then_target_column": "",
-                "then_text": "Over 90 Days on Leave",
-                "then_value_field": "",
-                "then_value_source_alias": "",
-                "then_value_source_file": ""
-              },
-              "spans": [
-                {
-                  "file": "f1",
-                  "from": 125,
-                  "to": 130
-                }
-              ],
-              "confidence": "high",
-              "note": ""
-            },
-            {
-              "ref": "s7",
-              "parentRef": null,
-              "branch": "root",
-              "step_type": "if_then",
-              "title": "IF / THEN",
-              "params": {
-                "compare_value": "",
-                "conditions_json": "[{\"id\":\"condition::existing::0\",\"connector\":\"IF\",\"sourceFile\":\"Created Columns\",\"sourceAlias\":\"Created Columns\",\"fieldName\":\"Error Message\",\"operator\":\"is blank\",\"valueMode\":\"blank\",\"compareValue\":\"\",\"compareSourceFile\":\"\",\"compareSourceAlias\":\"\",\"compareFieldName\":\"\",\"expression\":\"\"}]",
-                "left_alias": "Created Columns",
-                "left_field": "Error Message",
-                "left_source": "Created Columns",
-                "operator": "is blank",
-                "then_action": "",
-                "then_action_type": "do_not_display",
-                "then_output_column": "",
-                "then_target_column": "",
-                "then_text": "",
-                "then_value_field": "",
-                "then_value_source_alias": "",
-                "then_value_source_file": ""
-              },
-              "spans": [
-                {
-                  "file": "f1",
-                  "from": 131,
-                  "to": 149
-                }
-              ],
-              "confidence": "high",
-              "note": ""
-            },
-            {
-              "ref": "s8",
               "parentRef": "s1",
               "branch": "then",
               "step_type": "format_field",
@@ -876,7 +713,7 @@
               "note": ""
             },
             {
-              "ref": "s9",
+              "ref": "s3",
               "parentRef": "s1",
               "branch": "then",
               "step_type": "if_then",
@@ -910,7 +747,7 @@
               "note": ""
             },
             {
-              "ref": "s10",
+              "ref": "s4",
               "parentRef": "s1",
               "branch": "then",
               "step_type": "if_then",
@@ -944,8 +781,28 @@
               "note": ""
             },
             {
-              "ref": "s11",
-              "parentRef": "s2",
+              "ref": "s5",
+              "parentRef": null,
+              "branch": "root",
+              "step_type": "reference_source",
+              "title": "Reference sensitive_churnover",
+              "params": {
+                "source_alias": "sensitive_churnover",
+                "source_file": "sensitive_churnover"
+              },
+              "spans": [
+                {
+                  "file": "f1",
+                  "from": 90,
+                  "to": 92
+                }
+              ],
+              "confidence": "high",
+              "note": ""
+            },
+            {
+              "ref": "s6",
+              "parentRef": "s5",
               "branch": "then",
               "step_type": "create_column",
               "title": "Create Column",
@@ -967,8 +824,8 @@
               "note": ""
             },
             {
-              "ref": "s12",
-              "parentRef": "s2",
+              "ref": "s7",
+              "parentRef": "s5",
               "branch": "then",
               "step_type": "format_field",
               "title": "Format Field",
@@ -988,8 +845,8 @@
               "note": ""
             },
             {
-              "ref": "s13",
-              "parentRef": "s2",
+              "ref": "s8",
+              "parentRef": "s5",
               "branch": "then",
               "step_type": "format_field",
               "title": "Format Field",
@@ -1010,8 +867,8 @@
               "note": ""
             },
             {
-              "ref": "s14",
-              "parentRef": "s2",
+              "ref": "s9",
+              "parentRef": "s5",
               "branch": "then",
               "step_type": "if_then",
               "title": "IF / THEN",
@@ -1044,8 +901,8 @@
               "note": ""
             },
             {
-              "ref": "s15",
-              "parentRef": "s2",
+              "ref": "s10",
+              "parentRef": "s5",
               "branch": "then",
               "step_type": "sort_records",
               "title": "Sort Records",
@@ -1066,8 +923,8 @@
               "note": ""
             },
             {
-              "ref": "s16",
-              "parentRef": "s2",
+              "ref": "s11",
+              "parentRef": "s5",
               "branch": "then",
               "step_type": "remove_duplicates",
               "title": "Remove Duplicates",
@@ -1081,6 +938,149 @@
                   "file": "f1",
                   "from": 111,
                   "to": 113
+                }
+              ],
+              "confidence": "high",
+              "note": ""
+            },
+            {
+              "ref": "s12",
+              "parentRef": null,
+              "branch": "root",
+              "step_type": "join",
+              "title": "Join",
+              "params": {
+                "join_type": "LEFT JOIN",
+                "left_alias": "sap.hi0256",
+                "left_field": "persno",
+                "left_source": "HI0256_Maseke",
+                "right_alias": "sensitive_churnover",
+                "right_field": "persno",
+                "right_source": "sensitive_churnover"
+              },
+              "spans": [
+                {
+                  "file": "f1",
+                  "from": 114,
+                  "to": 116
+                }
+              ],
+              "confidence": "high",
+              "note": ""
+            },
+            {
+              "ref": "s13",
+              "parentRef": null,
+              "branch": "root",
+              "step_type": "create_column",
+              "title": "Create Column",
+              "params": {
+                "column_name": "Error Message",
+                "source_alias": "Calculated Field",
+                "source_file": "",
+                "value_mode": "Static value"
+              },
+              "spans": [
+                {
+                  "file": "f1",
+                  "from": 117,
+                  "to": 119
+                }
+              ],
+              "confidence": "high",
+              "note": ""
+            },
+            {
+              "ref": "s14",
+              "parentRef": null,
+              "branch": "root",
+              "step_type": "if_then",
+              "title": "IF / THEN",
+              "params": {
+                "compare_value": "run_date",
+                "conditions_json": "[{\"id\":\"condition::existing::0\",\"connector\":\"IF\",\"sourceFile\":\"sensitive_churnover\",\"sourceAlias\":\"sensitive_churnover\",\"fieldName\":\"start_date\",\"operator\":\"is greater than\",\"valueMode\":\"values\",\"compareValue\":\"run_date\",\"compareSourceFile\":\"\",\"compareSourceAlias\":\"\",\"compareFieldName\":\"\",\"expression\":\"\"}]",
+                "left_alias": "sensitive_churnover",
+                "left_field": "start_date",
+                "left_source": "sensitive_churnover",
+                "operator": "is greater than",
+                "then_action": "",
+                "then_action_type": "do_not_display",
+                "then_output_column": "Error Message",
+                "then_target_column": "",
+                "then_text": "",
+                "then_value_field": "",
+                "then_value_source_alias": "",
+                "then_value_source_file": ""
+              },
+              "spans": [
+                {
+                  "file": "f1",
+                  "from": 120,
+                  "to": 124
+                }
+              ],
+              "confidence": "high",
+              "note": ""
+            },
+            {
+              "ref": "s15",
+              "parentRef": null,
+              "branch": "root",
+              "step_type": "if_then",
+              "title": "IF / THEN",
+              "params": {
+                "compare_value": "90",
+                "conditions_json": "[{\"id\":\"condition::existing::0\",\"connector\":\"IF\",\"sourceFile\":\"Created Columns\",\"sourceAlias\":\"Created Columns\",\"fieldName\":\"Days on Leave\",\"operator\":\"is greater than\",\"valueMode\":\"values\",\"compareValue\":\"90\",\"compareSourceFile\":\"\",\"compareSourceAlias\":\"\",\"compareFieldName\":\"\",\"expression\":\"\"}]",
+                "left_alias": "Created Columns",
+                "left_field": "Days on Leave",
+                "left_source": "Created Columns",
+                "operator": "is greater than",
+                "then_action": "",
+                "then_action_type": "display_text",
+                "then_output_column": "Error Message",
+                "then_target_column": "",
+                "then_text": "Over 90 Days on Leave",
+                "then_value_field": "",
+                "then_value_source_alias": "",
+                "then_value_source_file": ""
+              },
+              "spans": [
+                {
+                  "file": "f1",
+                  "from": 125,
+                  "to": 130
+                }
+              ],
+              "confidence": "high",
+              "note": ""
+            },
+            {
+              "ref": "s16",
+              "parentRef": null,
+              "branch": "root",
+              "step_type": "if_then",
+              "title": "IF / THEN",
+              "params": {
+                "compare_value": "",
+                "conditions_json": "[{\"id\":\"condition::existing::0\",\"connector\":\"IF\",\"sourceFile\":\"Created Columns\",\"sourceAlias\":\"Created Columns\",\"fieldName\":\"Error Message\",\"operator\":\"is blank\",\"valueMode\":\"blank\",\"compareValue\":\"\",\"compareSourceFile\":\"\",\"compareSourceAlias\":\"\",\"compareFieldName\":\"\",\"expression\":\"\"}]",
+                "left_alias": "Created Columns",
+                "left_field": "Error Message",
+                "left_source": "Created Columns",
+                "operator": "is blank",
+                "then_action": "",
+                "then_action_type": "do_not_display",
+                "then_output_column": "",
+                "then_target_column": "",
+                "then_text": "",
+                "then_value_field": "",
+                "then_value_source_alias": "",
+                "then_value_source_file": ""
+              },
+              "spans": [
+                {
+                  "file": "f1",
+                  "from": 131,
+                  "to": 149
                 }
               ],
               "confidence": "high",

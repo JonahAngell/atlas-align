@@ -19,9 +19,9 @@ const manifest = JSON.parse(read("manifest.json"));
 // could ground them: dcl-it210's pandas "mask = the run date" and the DIESI
 // source the SQL and pandas exports never name.
 const KNOWN_HELD = {
-  "dcl-it210 python": ["s16"],
-  "diesi-sapl-infotypes-missing sql": ["s19"],
-  "diesi-sapl-infotypes-missing python": ["s19"],
+  "dcl-it210 python": ["s10"],
+  "diesi-sapl-infotypes-missing sql": ["s6"],
+  "diesi-sapl-infotypes-missing python": ["s6"],
 };
 
 test("the oracle's G1 translations pass validation", () => {

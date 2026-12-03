@@ -112,6 +112,13 @@ export function exportAuditCode(
   { timeoutMs = 5000, today = null } = {},
 ) {
   const context = auditContext(audit, today);
+  const entries = JSON.parse(
+    vm.runInContext(
+      "JSON.stringify(hierarchicalStepEntries({ includeDisabled: false }).map((e) => [e.number, e.step.id]))",
+      context,
+      { timeout: timeoutMs },
+    ),
+  );
   return {
     sql: asText(
       vm.runInContext("buildAuditSqlScript()", context, { timeout: timeoutMs }),
@@ -122,15 +129,11 @@ export function exportAuditCode(
       }),
     ),
     // "2.1" → step id, numbered the way the export's "Step 2.1" comments are.
-    stepNumbers: Object.fromEntries(
-      JSON.parse(
-        vm.runInContext(
-          "JSON.stringify(hierarchicalStepEntries({ includeDisabled: false }).map((e) => [e.number, e.step.id]))",
-          context,
-          { timeout: timeoutMs },
-        ),
-      ),
-    ),
+    // Object keys like "1" and "2" sort before "1.1", so use stepOrder for
+    // the tree's order.
+    stepNumbers: Object.fromEntries(entries),
+    // Step ids depth first: each step, then its THEN and ELSE steps.
+    stepOrder: entries.map(([, id]) => id),
   };
 }
 

@@ -17,9 +17,9 @@ import {
 
 /** The gold audit's enabled steps, depth first, as the export numbers them. */
 function goldSteps(gold, today) {
-  const { stepNumbers } = exportAuditCode(gold, { today });
+  const { stepOrder } = exportAuditCode(gold, { today });
   const byId = new Map(gold.steps.map((s) => [s.id, s]));
-  return Object.values(stepNumbers).map((id) => byId.get(id));
+  return stepOrder.map((id) => byId.get(id));
 }
 
 export async function evaluateScript({

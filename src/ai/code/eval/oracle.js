@@ -20,11 +20,9 @@ export const PERTURBATIONS = Object.freeze([
 ]);
 
 /** The gold audit's steps, depth first, the way the export numbers them. */
-function orderedSteps(audit, stepNumbers) {
+function orderedSteps(audit, stepOrder) {
   const byId = new Map((audit.steps || []).map((s) => [s.id, s]));
-  return Object.values(stepNumbers)
-    .map((id) => byId.get(id))
-    .filter(Boolean);
+  return stepOrder.map((id) => byId.get(id)).filter(Boolean);
 }
 
 /** Step ids in params become refs, the way a model would write them. */
@@ -43,7 +41,7 @@ export function oracleTranslate(
   const code = language === "sql" ? exported.sql : exported.python;
   const spans = exportedStepSpans(code, exported.stepNumbers, file);
   const refs = new Map();
-  const steps = orderedSteps(gold, exported.stepNumbers).map((step, i) => {
+  const steps = orderedSteps(gold, exported.stepOrder).map((step, i) => {
     refs.set(step.id, `s${i + 1}`);
     return step;
   });
