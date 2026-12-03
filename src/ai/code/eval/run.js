@@ -62,27 +62,65 @@ export async function evaluateScript({
   };
 }
 
+/** A script the translator failed on scores zero on every metric. */
+function failedScript(error) {
+  const scores = {
+    inventedNames: 0,
+    coverage: 0,
+    stepTypeF1: 0,
+    paramsMatch: 0,
+    roundTrip: 0,
+  };
+  return {
+    scores,
+    meets: meetsTargets(scores),
+    detail: { error: String(error?.message || error) },
+  };
+}
+
 /**
  * Every script in a tier folder (manifest.json), both dialects. Returns
- * { scripts: [{ id, language, scores, meets, detail }], overall }, where
- * overall averages each metric (invented names are summed).
+ * { scripts: [{ id, language, scores, meets, detail }], skipped, overall },
+ * where overall averages each metric (invented names are summed).
+ *
+ * `skip` lists script ids to leave out (few-shot examples). A translator
+ * that throws an error named EvalSkip skips that script with its message;
+ * any other error is scored as a failed script.
  */
-export async function evaluateTier(folder, translate, { languages } = {}) {
+export async function evaluateTier(
+  folder,
+  translate,
+  { languages, skip = [] } = {},
+) {
   const dir = folder instanceof URL ? folder : new URL(`file://${folder}/`);
   const read = (file) => readFileSync(new URL(file, dir), "utf8");
   const manifest = JSON.parse(read("manifest.json"));
   const scripts = [];
+  const skipped = [];
   for (const entry of manifest.scripts)
     for (const language of languages || ["sql", "python"]) {
       const file = language === "sql" ? entry.sql : entry.python;
       if (!file) continue;
-      const scored = await evaluateScript({
-        code: read(file),
-        language,
-        gold: JSON.parse(read(entry.expected)),
-        translate,
-        today: manifest.exportDate ?? null,
-      });
+      if (skip.includes(entry.id)) {
+        skipped.push({ id: entry.id, language, reason: "few-shot example" });
+        continue;
+      }
+      let scored;
+      try {
+        scored = await evaluateScript({
+          code: read(file),
+          language,
+          gold: JSON.parse(read(entry.expected)),
+          translate,
+          today: manifest.exportDate ?? null,
+        });
+      } catch (error) {
+        if (error?.name === "EvalSkip") {
+          skipped.push({ id: entry.id, language, reason: error.message });
+          continue;
+        }
+        scored = failedScript(error);
+      }
       scripts.push({ id: entry.id, language, ...scored });
     }
   const mean = (metric) =>
@@ -98,6 +136,7 @@ export async function evaluateTier(folder, translate, { languages } = {}) {
   return {
     tier: manifest.tier,
     scripts,
+    skipped,
     overall,
     meets: meetsTargets(overall),
   };

@@ -98,6 +98,7 @@ export function createAiClient({
     maxTokens = 2000,
     timeoutMs,
     json = true,
+    signal,
   }) {
     const settings = config();
     const started = now();
@@ -113,6 +114,7 @@ export function createAiClient({
     const bearer = await token();
     if (!bearer) return result(AI_STATUS.unavailable);
     const timeout = settings.timeoutMs || timeoutMs || 30000;
+    if (signal?.aborted) return result(AI_STATUS.unavailable);
     let status = AI_STATUS.unavailable;
     for (const model of models?.length ? models : settings.models) {
       for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -133,10 +135,13 @@ export function createAiClient({
                 max_tokens: maxTokens,
                 ...(json ? { response_format: { type: "json_object" } } : {}),
               }),
-              signal: AbortSignal.timeout(timeout),
+              signal: signal
+                ? AbortSignal.any([signal, AbortSignal.timeout(timeout)])
+                : AbortSignal.timeout(timeout),
             },
           );
         } catch (_error) {
+          if (signal?.aborted) return result(status);
           break; // timeout or network: next model
         }
         if (response.status === 429) {

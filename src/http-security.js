@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import express from "express";
 import helmet from "helmet";
-import { ipKeyGenerator, rateLimit } from "express-rate-limit";
+import { MemoryStore, ipKeyGenerator, rateLimit } from "express-rate-limit";
 
 export const DEFAULT_JSON_LIMIT = "1mb";
 export const LARGE_JSON_LIMIT = "12mb";
@@ -118,9 +118,11 @@ const AI_DAILY_DETAIL =
  * Per-user limits for AI calls, on top of the global API limits. Over the
  * limit, the reply is the AI envelope with status "rate_limited". Counts are
  * per process, so with replicas the real limit is N times this (decision D5).
- * GET /api/ai/status is not counted.
+ * Only POSTs are counted. charge(req, n) counts n more requests
+ * against the daily limit, for large calls such as code translation.
  */
 export function aiRateLimits({ perMinute = 10, perDay = 200 } = {}) {
+  const dayStore = new MemoryStore();
   const envelope = (detail) => (_req, res) =>
     res.status(429).json({ status: "rate_limited", detail, proposals: [] });
   const common = {
@@ -128,7 +130,8 @@ export function aiRateLimits({ perMinute = 10, perDay = 200 } = {}) {
     standardHeaders: "draft-8",
     legacyHeaders: false,
     validate: { xForwardedForHeader: false },
-    skip: (req) => req.method === "GET" && /\/status$/.test(req.path),
+    // Only POSTs reach the model. Status, job polls and cancels are free.
+    skip: (req) => req.method !== "POST",
   };
   return {
     minute: rateLimit({
@@ -142,7 +145,17 @@ export function aiRateLimits({ perMinute = 10, perDay = 200 } = {}) {
       windowMs: 24 * 60 * 60 * 1000,
       limit: perDay,
       handler: envelope(AI_DAILY_DETAIL),
+      store: dayStore,
     }),
+    perDay,
+    dailyLimitDetail: AI_DAILY_DETAIL,
+    /** Adds n hits for this user. Returns false when that goes over the limit. */
+    async charge(req, n) {
+      let hits = 0;
+      for (let i = 0; i < n; i += 1)
+        hits = (await dayStore.increment(rateLimitKey(req))).totalHits;
+      return hits <= perDay;
+    },
   };
 }
 

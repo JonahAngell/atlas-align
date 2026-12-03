@@ -460,6 +460,7 @@
 │   │   ├── code
 │   │   │   ├── eval
 │   │   │   │   ├── metrics.js
+│   │   │   │   ├── model.js
 │   │   │   │   ├── oracle.js
 │   │   │   │   └── run.js
 │   │   │   ├── facts
@@ -470,9 +471,13 @@
 │   │   │   │   └── sql.js
 │   │   │   ├── export-sandbox.js
 │   │   │   ├── ingest.js
+│   │   │   ├── jobs.js
+│   │   │   ├── prompt-knowledge.generated.json
+│   │   │   ├── prompt.js
 │   │   │   ├── round-trip.js
 │   │   │   ├── scan.js
 │   │   │   ├── signature.js
+│   │   │   ├── translate.js
 │   │   │   ├── translation.js
 │   │   │   └── validate.js
 │   │   ├── cache.js
@@ -633,6 +638,7 @@
 │   ├── ai-export-sandbox.test.js
 │   ├── ai-round-trip.test.js
 │   ├── ai-routes.test.js
+│   ├── ai-translate.test.js
 │   ├── ai-validate.test.js
 │   ├── app-version-git-hook.test.js
 │   ├── app-version-sync.test.js
@@ -781,6 +787,7 @@
 │   ├── ai-eval.mjs
 │   ├── analyze-css-cascade.mjs
 │   ├── build-code-import-gold.mjs
+│   ├── build-code-prompt.mjs
 │   ├── build-copilot-agent.mjs
 │   ├── build-step-type-manifest.mjs
 │   ├── check-syntax.mjs
