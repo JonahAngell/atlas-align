@@ -1,6 +1,6 @@
 FROM node:22-alpine AS dependencies
 
-RUN apk upgrade --no-cache libcrypto3 libssl3
+RUN apk upgrade --no-cache libcrypto3 libssl3 busybox busybox-binsh ssl_client
 
 WORKDIR /app
 
@@ -9,7 +9,7 @@ RUN npm ci --omit=dev
 
 FROM node:22-alpine AS runtime
 
-RUN apk upgrade --no-cache libcrypto3 libssl3
+RUN apk upgrade --no-cache libcrypto3 libssl3 busybox busybox-binsh ssl_client
 
 WORKDIR /app
 
