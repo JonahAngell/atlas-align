@@ -101,6 +101,7 @@ test("the New Rule menu lists the registry's types with their own labels", async
       "split_field",
       "sort_records",
       "remove_duplicates",
+      "step_type_needed",
     ],
   );
   assert.deepEqual(

@@ -116,6 +116,7 @@
 │   │   ├── schema.json
 │   │   ├── sort_records.json
 │   │   ├── split_field.json
+│   │   ├── step_type_needed.json
 │   │   └── union_sources.json
 │   ├── audit-issue-rules.json
 │   ├── logic_phrase_catalog.json
@@ -141,6 +142,21 @@
 │   ├── requirements-preview.css
 │   ├── sources.css
 │   └── visual-picker.css
+├── dist
+│   └── copilot-agent
+│       ├── knowledge
+│       │   ├── ATLAS_PLATFORM.md
+│       │   ├── AUDIT_JSON_FORMAT.md
+│       │   ├── STEP_TYPE_AUTHORING.md
+│       │   └── STEP_TYPE_REFERENCE.md
+│       ├── skills
+│       │   ├── atlas-audit-json.zip
+│       │   ├── atlas-conditions-actions.zip
+│       │   ├── atlas-file-utility-readiness.zip
+│       │   ├── atlas-source-library.zip
+│       │   ├── atlas-step-type-authoring.zip
+│       │   └── atlas-step-type-selection.zip
+│       └── INSTRUCTIONS.md
 ├── docs
 │   ├── audit-imports
 │   │   ├── diesi-sapl-infotypes-missing-notebook.json
@@ -562,6 +578,7 @@
 │   │   │   │   ├── synthetic-if-then.json
 │   │   │   │   ├── synthetic-join-union.json
 │   │   │   │   ├── synthetic-legacy-shapes.json
+│   │   │   │   ├── synthetic-step-type-needed.json
 │   │   │   │   └── synthetic-transforms.json
 │   │   │   └── synthetic-audits.js
 │   │   ├── step-types-pinned

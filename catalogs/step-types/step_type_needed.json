@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "step_type_needed",
+  "version": 1,
+  "label": "Step Type Needed",
+  "description": "A placeholder for work no step type can express yet. Its notes are a brief for the Step Type Builder.",
+  "category": "other",
+  "order": 900,
+  "status": "active",
+  "legacyType": "transform",
+  "aliases": {
+    "step_type": [],
+    "type": []
+  },
+  "migrations": [],
+  "fields": [
+    {
+      "param": "operation",
+      "control": "textarea",
+      "label": "What this step does",
+      "placeholder": "Count IT0027 records per employee and keep employees with more than one.",
+      "required": true
+    },
+    {
+      "param": "inputs",
+      "control": "textarea",
+      "label": "Inputs",
+      "help": "The data set and the columns it reads."
+    },
+    {
+      "param": "outputs",
+      "control": "textarea",
+      "label": "Outputs",
+      "help": "Columns created or changed, and whether rows are added, removed or merged."
+    },
+    {
+      "param": "rules",
+      "control": "textarea",
+      "label": "Rules",
+      "help": "Numbered plain-English rules, including keep and tie rules."
+    },
+    {
+      "param": "example",
+      "control": "textarea",
+      "label": "Example",
+      "help": "A small before and after table with made-up values."
+    },
+    {
+      "param": "suggested_type",
+      "control": "textarea",
+      "label": "Suggested step type",
+      "help": "A name, category and script role, plus the closest existing type and why it doesn't fit."
+    },
+    {
+      "param": "code_location",
+      "control": "text",
+      "label": "Code location",
+      "help": "File, cell and lines the work came from."
+    }
+  ],
+  "english": {
+    "default": "Step type needed: {{orEmpty param.operation \"describe what this step does.\"}}"
+  },
+  "formulas": {
+    "shape": "none",
+    "lead": "Step type needed: {{orEmpty param.operation \"describe what this step does.\"}}{{#if (present param.rules)}} Rules: {{param.rules}}{{/if}}"
+  },
+  "autoNotes": null,
+  "export": {
+    "scriptRole": "none",
+    "qtest": {
+      "section": "E",
+      "testType": "Manual test: step type needed",
+      "outcomes": {
+        "atlas": "Manual test: step type needed. {{orEmpty param.operation \"\"}}",
+        "source": "Check the source data by hand until this step has a step type."
+      }
+    }
+  },
+  "textImport": {
+    "fromEnglish": false
+  },
+  "validation": [
+    {
+      "id": "code_step_type_needed",
+      "check": {
+        "not": {
+          "stepField": "step_type",
+          "equals": "step_type_needed"
+        }
+      },
+      "severity": "warning",
+      "message": "This step needs a step type that doesn't exist yet. Build it in the Step Type Builder, then replace this step."
+    }
+  ]
+}

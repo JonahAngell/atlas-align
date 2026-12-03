@@ -245,6 +245,7 @@ const BUNDLED_IDS = [
   "remove_duplicates",
   "sort_records",
   "split_field",
+  "step_type_needed",
   "union_sources",
 ];
 
@@ -270,6 +271,7 @@ test("the repository definitions load with the app", async () => {
     "split_field",
     "sort_records",
     "remove_duplicates",
+    "step_type_needed",
   ]);
   assert.equal(run(context, "ATLAS_IMPORT_TITLES.split_field"), "Split Field");
   // Source steps come from importing a source, not from the Add Rule menu.
@@ -283,6 +285,7 @@ test("the repository definitions load with the app", async () => {
       "split_field",
       "sort_records",
       "remove_duplicates",
+      "step_type_needed",
     ],
   );
   assert.equal(
@@ -638,6 +641,7 @@ test("picker lists, titles and created columns come from the registry", async ()
       "split_field",
       "sort_records",
       "remove_duplicates",
+      "step_type_needed",
     ],
   );
   assert.deepEqual(

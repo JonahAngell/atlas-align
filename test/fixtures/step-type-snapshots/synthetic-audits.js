@@ -503,6 +503,22 @@ export const SYNTHETIC_AUDITS = [
     ),
   ]),
 
+  audit("synthetic-step-type-needed", "Step type needed placeholders", () => [
+    reference(),
+    step("needed-filled", "step_type_needed", {
+      operation:
+        "Count IT0027 records per employee and keep employees with more than one.",
+      inputs: "wd: Worker ID, Status",
+      outputs: "Adds Record Count. Removes rows.",
+      rules: "1. Count rows per Worker ID. 2. Keep counts above 1.",
+      example: "| Worker ID | Record Count |\n| 1001 | 2 |",
+      suggested_type:
+        "Count Records (transform, scriptRole column). Closest: Remove Duplicates, which can't count.",
+      code_location: "f1 lines 12-18",
+    }),
+    step("needed-blank", "step_type_needed", {}),
+  ]),
+
   audit("synthetic-legacy-shapes", "Legacy step shapes", () => {
     const legacy = (id, type, extra = {}) => {
       const item = step(id, undefined, undefined, { type, ...extra });

@@ -40,15 +40,23 @@ const withBlock = (id, block) => {
   return definition;
 };
 
+// A step_type_needed placeholder holds notes, not logic, so File Utility
+// can't run it: without a block the readiness report lists it as a blocker.
+const RUNNABLE = bundled.filter((d) => d.id !== "step_type_needed");
+
 test("every bundled step type names a File Utility compiler", () => {
-  for (const definition of bundled) {
+  assert.equal(
+    bundled.find((d) => d.id === "step_type_needed").export.fileUtility,
+    undefined,
+  );
+  for (const definition of RUNNABLE) {
     assert.ok(definition.export.fileUtility, `${definition.id} has a block`);
     assert.deepEqual(errorsFor(definition), [], definition.id);
   }
 });
 
 test("the blocks give the answers of the version 1 step type list", () => {
-  for (const definition of bundled) {
+  for (const definition of RUNNABLE) {
     const block = definition.export.fileUtility;
     const legacy = contract.legacyStepTypes[definition.id];
     assert.ok(legacy, `${definition.id} is in legacyStepTypes`);
