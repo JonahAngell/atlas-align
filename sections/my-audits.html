@@ -63,18 +63,65 @@
       />
 
       <div class="my-audits-status-filter atlas-choice-field">
-        <span class="atlas-choice-heading" id="myAuditsStatusLabel">Status</span>
+        <span class="atlas-choice-heading" id="myAuditsStatusLabel"
+          >Status</span
+        >
         <div
           class="atlas-choice atlas-choice-chips"
           role="radiogroup"
           aria-labelledby="myAuditsStatusLabel"
         >
           <input id="myAuditsStatusFilter" type="hidden" value="all" />
-          <button type="button" class="atlas-choice-option is-selected" role="radio" aria-checked="true" data-choice-value="all" tabindex="0">All</button>
-          <button type="button" class="atlas-choice-option" role="radio" aria-checked="false" data-choice-value="Draft" tabindex="-1">Draft</button>
-          <button type="button" class="atlas-choice-option" role="radio" aria-checked="false" data-choice-value="Requirement Gathering" tabindex="-1">Requirement Gathering</button>
-          <button type="button" class="atlas-choice-option" role="radio" aria-checked="false" data-choice-value="Ready for Review" tabindex="-1">Ready for Review</button>
-          <button type="button" class="atlas-choice-option" role="radio" aria-checked="false" data-choice-value="Complete" tabindex="-1">Complete</button>
+          <button
+            type="button"
+            class="atlas-choice-option is-selected"
+            role="radio"
+            aria-checked="true"
+            data-choice-value="all"
+            tabindex="0"
+          >
+            All
+          </button>
+          <button
+            type="button"
+            class="atlas-choice-option"
+            role="radio"
+            aria-checked="false"
+            data-choice-value="Draft"
+            tabindex="-1"
+          >
+            Draft
+          </button>
+          <button
+            type="button"
+            class="atlas-choice-option"
+            role="radio"
+            aria-checked="false"
+            data-choice-value="Requirement Gathering"
+            tabindex="-1"
+          >
+            Requirement Gathering
+          </button>
+          <button
+            type="button"
+            class="atlas-choice-option"
+            role="radio"
+            aria-checked="false"
+            data-choice-value="Ready for Review"
+            tabindex="-1"
+          >
+            Ready for Review
+          </button>
+          <button
+            type="button"
+            class="atlas-choice-option"
+            role="radio"
+            aria-checked="false"
+            data-choice-value="Complete"
+            tabindex="-1"
+          >
+            Complete
+          </button>
         </div>
       </div>
 
@@ -94,6 +141,14 @@
             type="file"
           />
         </label>
+        <button
+          class="btn secondary"
+          hidden
+          id="importFromCodeBtn"
+          type="button"
+        >
+          Import from code
+        </button>
         <button class="btn primary" id="newAuditBtn" type="button">
           New Audit
         </button>

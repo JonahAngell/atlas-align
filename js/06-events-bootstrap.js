@@ -33,6 +33,7 @@ function shouldSkipBaseBodyEditEvent(event) {
     ".join-picker-backdrop",
     ".source-replace-backdrop",
     ".import-source-review-backdrop",
+    ".code-import-backdrop",
     ".field-replace-backdrop",
     ".condition-repair-backdrop",
     ".logic-issue-panel",

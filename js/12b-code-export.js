@@ -321,11 +321,27 @@ function atlasCodeFreeformReason(entry) {
     : "The step only marks matching rows, so there is no change to make.";
 }
 
+/** A placeholder step left for work no step type can express yet. */
+function atlasCodeIsStepTypeNeeded(entry) {
+  return entry.step?.step_type === "step_type_needed";
+}
+
+/** The first words of a skipped step's TODO comment. */
+function atlasCodeTodoLabel(entry) {
+  return atlasCodeIsStepTypeNeeded(entry)
+    ? "TODO (step type needed)"
+    : "TODO (skipped)";
+}
+
 /** The step's code for one dialect, or the reason it cannot be converted. */
 function atlasCodeClassify(entry, dialect, placeholders) {
   const formulas = entry.formulas;
   const role = atlasCodeStepRole(entry.step);
   const code = String(formulas?.[dialect] || "").trim();
+  if (atlasCodeIsStepTypeNeeded(entry))
+    return {
+      gap: formulas?.lead || "Step type needed: describe what this step does.",
+    };
   if (!formulas) return { gap: "This step type has no code equivalent." };
   if (!code) {
     if (role === "else" && formulas.lead) return { note: formulas.lead };
@@ -579,7 +595,7 @@ function buildAuditSqlScript() {
       gaps.push({ number: entry.number, reason });
       ctes.push({
         comment: [
-          `TODO (skipped) ${heading}`,
+          `${atlasCodeTodoLabel(entry)} ${heading}`,
           `Reason: ${reason}`,
           ...(code ? ["Developer Logic:", code] : []),
         ].join("\n"),
@@ -788,7 +804,7 @@ function buildAuditPythonScript() {
       blocks.push(
         [
           atlasCodeComment(
-            `TODO (skipped) ${atlasCodeStepHeading(entry)}`,
+            `${atlasCodeTodoLabel(entry)} ${atlasCodeStepHeading(entry)}`,
             "#",
           ),
           atlasCodeComment(`Reason: ${result.gap}`, "#"),

@@ -242,6 +242,11 @@
       "hash": "005ec609b4d4ef5ed7e088de36985d3e1cb4d337ce21f63c963ece9de0e0ff6f"
     },
     {
+      "id": "step_type_needed",
+      "version": 1,
+      "hash": "26994a5e5d32a9ba5c41ff18787959daf160f8c82a1edb16fa084d8684a6142d"
+    },
+    {
       "id": "union_sources",
       "version": 1,
       "hash": "94023916eec45065a8d6c5ba9f898df0ceb59d986ccfc663969c1314e33620f1"

@@ -116,6 +116,7 @@
 │   │   ├── schema.json
 │   │   ├── sort_records.json
 │   │   ├── split_field.json
+│   │   ├── step_type_needed.json
 │   │   └── union_sources.json
 │   ├── audit-issue-rules.json
 │   ├── logic_phrase_catalog.json
@@ -141,6 +142,21 @@
 │   ├── requirements-preview.css
 │   ├── sources.css
 │   └── visual-picker.css
+├── dist
+│   └── copilot-agent
+│       ├── knowledge
+│       │   ├── ATLAS_PLATFORM.md
+│       │   ├── AUDIT_JSON_FORMAT.md
+│       │   ├── STEP_TYPE_AUTHORING.md
+│       │   └── STEP_TYPE_REFERENCE.md
+│       ├── skills
+│       │   ├── atlas-audit-json.zip
+│       │   ├── atlas-conditions-actions.zip
+│       │   ├── atlas-file-utility-readiness.zip
+│       │   ├── atlas-source-library.zip
+│       │   ├── atlas-step-type-authoring.zip
+│       │   └── atlas-step-type-selection.zip
+│       └── INSTRUCTIONS.md
 ├── docs
 │   ├── audit-imports
 │   │   ├── diesi-sapl-infotypes-missing-notebook.json
@@ -246,7 +262,8 @@
 │   ├── 28-validation-runner.js
 │   ├── 29-export-dashboard.js
 │   ├── 30-deep-links.js
-│   └── 31-audit-execution.js
+│   ├── 31-audit-execution.js
+│   └── 32-code-import.js
 ├── local-db
 │   ├── init-local-db.sh
 │   └── seed.sql
@@ -442,6 +459,11 @@
 ├── src
 │   ├── ai
 │   │   ├── code
+│   │   │   ├── eval
+│   │   │   │   ├── metrics.js
+│   │   │   │   ├── model.js
+│   │   │   │   ├── oracle.js
+│   │   │   │   └── run.js
 │   │   │   ├── facts
 │   │   │   │   ├── index.js
 │   │   │   │   ├── python-tokens.js
@@ -450,7 +472,15 @@
 │   │   │   │   └── sql.js
 │   │   │   ├── export-sandbox.js
 │   │   │   ├── ingest.js
-│   │   │   └── scan.js
+│   │   │   ├── jobs.js
+│   │   │   ├── prompt-knowledge.generated.json
+│   │   │   ├── prompt.js
+│   │   │   ├── round-trip.js
+│   │   │   ├── scan.js
+│   │   │   ├── signature.js
+│   │   │   ├── translate.js
+│   │   │   ├── translation.js
+│   │   │   └── validate.js
 │   │   ├── cache.js
 │   │   ├── client.js
 │   │   ├── config.js
@@ -555,6 +585,7 @@
 │   │   │   │   ├── synthetic-if-then.json
 │   │   │   │   ├── synthetic-join-union.json
 │   │   │   │   ├── synthetic-legacy-shapes.json
+│   │   │   │   ├── synthetic-step-type-needed.json
 │   │   │   │   └── synthetic-transforms.json
 │   │   │   └── synthetic-audits.js
 │   │   ├── step-types-pinned
@@ -604,8 +635,12 @@
 │   ├── ai-code-facts.test.js
 │   ├── ai-code-gold.test.js
 │   ├── ai-code-ingest.test.js
+│   ├── ai-eval-harness.test.js
 │   ├── ai-export-sandbox.test.js
+│   ├── ai-round-trip.test.js
 │   ├── ai-routes.test.js
+│   ├── ai-translate.test.js
+│   ├── ai-validate.test.js
 │   ├── app-version-git-hook.test.js
 │   ├── app-version-sync.test.js
 │   ├── atlas-audit-issues.test.js
@@ -638,6 +673,7 @@
 │   ├── authorization-role-matrix.test.js
 │   ├── boot-loader.test.js
 │   ├── code-export.test.js
+│   ├── code-import-ui.test.js
 │   ├── complete-statements-preview.test.js
 │   ├── condition-action-matrix.test.js
 │   ├── copilot-agent.test.js
@@ -699,6 +735,7 @@
 │   ├── step-type-engine.test.js
 │   ├── step-type-field-controls.test.js
 │   ├── step-type-file-utility-block.test.js
+│   ├── step-type-needed-brief.test.js
 │   ├── step-type-new-steps.test.js
 │   ├── step-type-normalize-and-fixes.test.js
 │   ├── step-type-partials.test.js
@@ -749,8 +786,10 @@
 │   ├── read-only-isolation-persistence.spec.js
 │   └── smoke.spec.js
 ├── tools
+│   ├── ai-eval.mjs
 │   ├── analyze-css-cascade.mjs
 │   ├── build-code-import-gold.mjs
+│   ├── build-code-prompt.mjs
 │   ├── build-copilot-agent.mjs
 │   ├── build-step-type-manifest.mjs
 │   ├── check-syntax.mjs

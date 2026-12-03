@@ -637,10 +637,100 @@ function atlasWriteLiveEditorConditions(step, conditions) {
  * Renders the catalog-driven editor for a step type.
  * @param {any} step - Logic step object being read or modified.
  */
+// -----------------------------------------------------------------------------
+// Step type needed: brief for the Step Type Builder
+// -----------------------------------------------------------------------------
+const ATLAS_BRIEF_TODO = "_Not filled in yet._";
+
+/**
+ * A Markdown brief for a step_type_needed placeholder, in the order the Step
+ * Type Builder's editor asks for things: fields, English, formulas, qTest,
+ * validation. It holds only the step's own plain-English notes, never code.
+ */
+function atlasStepTypeBrief(step, { auditName = "", stepNumber = "" } = {}) {
+  const params = step?.params || {};
+  const value = (key) => String(params[key] ?? "").trim();
+  const section = (heading, ...lines) => {
+    const body = lines.filter(Boolean).join("\n\n");
+    return `## ${heading}\n\n${body || ATLAS_BRIEF_TODO}`;
+  };
+  const labelled = (label, key) =>
+    value(key) ? `**${label}:** ${value(key)}` : "";
+  const where = [
+    auditName && `Audit: ${auditName}`,
+    stepNumber && `Step ${stepNumber}`,
+    value("code_location") && `Code: ${value("code_location")}`,
+  ].filter(Boolean);
+  return [
+    `# Step type brief: ${value("operation") || step?.title || "New step type"}`,
+    where.length ? where.join(" · ") : "",
+    section("Suggested step type", value("suggested_type")),
+    section(
+      "Fields",
+      labelled("Inputs", "inputs"),
+      labelled("Outputs", "outputs"),
+    ),
+    section(
+      "English",
+      value("operation") && `Draft sentence: ${value("operation")}`,
+    ),
+    section(
+      "Formulas",
+      labelled("Rules", "rules"),
+      value("example") &&
+        `**Example (made-up values):**\n\n${value("example")}`,
+    ),
+    section(
+      "qTest",
+      value("rules") &&
+        "Expected outcome: the audit results follow the rules above.",
+    ),
+    section(
+      "Validation",
+      value("inputs") &&
+        "Each input column must be chosen before the step can run.",
+    ),
+  ]
+    .filter(Boolean)
+    .join("\n\n")
+    .concat("\n");
+}
+
+function atlasStepTypeBriefHtml(step) {
+  if (step?.step_type !== "step_type_needed") return "";
+  return `<div class="step-type-brief-actions"><button type="button" class="btn secondary small" data-copy-step-type-brief>Copy brief for Step Type Builder</button><span class="hint" role="status" aria-live="polite" data-step-type-brief-status></span></div>`;
+}
+
+// The step editor sits beside the rule cards, so the button reads the
+// selected step rather than a card.
+document.addEventListener("click", (event) => {
+  const button = event.target.closest?.("[data-copy-step-type-brief]");
+  if (!button) return;
+  capture();
+  const step = selectedStep();
+  if (!step) return;
+  const status = button.parentElement?.querySelector(
+    "[data-step-type-brief-status]",
+  );
+  const number = globalThis
+    .hierarchicalStepEntries?.({ includeDisabled: false })
+    .find((entry) => entry.step.id === step.id)?.number;
+  const brief = atlasStepTypeBrief(step, {
+    auditName: state.audit.name || "",
+    stepNumber: number || "",
+  });
+  atlasCopyText(brief).then((copied) => {
+    if (!status) return;
+    status.textContent = copied
+      ? "Brief copied. Paste it into a new step type in the Step Type Builder."
+      : "The brief couldn't be copied because the browser blocked the clipboard. Allow clipboard access and try again.";
+  });
+});
+
 function renderGuidedBuilder(step) {
   normalizeCatalogStep(step);
   const editor = globalThis.ATLASStepTypeRuntime?.renderEditor?.(step);
-  if (editor != null) return editor;
+  if (editor != null) return `${editor}${atlasStepTypeBriefHtml(step)}`;
   // A type no definition claims has no form; it keeps the empty frame.
   return `<div class="selected-source-only-builder"></div>`;
 }

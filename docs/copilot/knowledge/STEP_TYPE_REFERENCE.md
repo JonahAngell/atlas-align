@@ -7,16 +7,17 @@ This file lists the step types, action kinds, operators and editor controls that
 
 ## 1. Step types for new audits
 
-| `step_type`         | `type`      | Label                | Use for                                                                             |
-| ------------------- | ----------- | -------------------- | ----------------------------------------------------------------------------------- |
-| `reference_source`  | `source`    | Reference Source     | Start working with a source file. Add one per source, before any step that uses it. |
-| `create_column`     | `create`    | Create Column        | Create or populate an output column.                                                |
-| `if_then`           | `if`        | IF / THEN            | Add conditional IF / THEN logic.                                                    |
-| `join`              | `join`      | Join / Union Sources | Combine sources with Join or Union logic.                                           |
-| `format_field`      | `transform` | Format Field         | Format values in a selected field.                                                  |
-| `split_field`       | `transform` | Split Field          | Split a field into a derived output.                                                |
-| `sort_records`      | `transform` | Sort Records         | Sort records by one or more fields.                                                 |
-| `remove_duplicates` | `transform` | Remove Duplicates    | Remove records whose selected columns all match.                                    |
+| `step_type`         | `type`      | Label                | Use for                                                                                               |
+| ------------------- | ----------- | -------------------- | ----------------------------------------------------------------------------------------------------- |
+| `reference_source`  | `source`    | Reference Source     | Start working with a source file. Add one per source, before any step that uses it.                   |
+| `create_column`     | `create`    | Create Column        | Create or populate an output column.                                                                  |
+| `if_then`           | `if`        | IF / THEN            | Add conditional IF / THEN logic.                                                                      |
+| `join`              | `join`      | Join / Union Sources | Combine sources with Join or Union logic.                                                             |
+| `format_field`      | `transform` | Format Field         | Format values in a selected field.                                                                    |
+| `split_field`       | `transform` | Split Field          | Split a field into a derived output.                                                                  |
+| `sort_records`      | `transform` | Sort Records         | Sort records by one or more fields.                                                                   |
+| `remove_duplicates` | `transform` | Remove Duplicates    | Remove records whose selected columns all match.                                                      |
+| `step_type_needed`  | `transform` | Step Type Needed     | A placeholder for work no step type can express yet. Its notes are a brief for the Step Type Builder. |
 
 The params tables list what each type stores. When you write an audit, follow the recipes in `AUDIT_JSON_FORMAT.md`: for some types (Join, Sort Records, Remove Duplicates) the import builds the stored list params, such as `join_keys_json`, from the simpler params the recipe uses.
 
@@ -245,6 +246,37 @@ Remove records whose selected columns all match.
 | ----------------------- | ---------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------- |
 | `duplicate_fields_json` | block `duplicate_keys` | Columns to compare |                                                                                                               |
 | `duplicate_action`      | choice                 | Records to keep    | Choices: `Keep first record`, `Drop all duplicated records`, `Keep last record`. Default: `Keep first record` |
+
+### Step Type Needed — `step_type_needed`
+
+A placeholder for work no step type can express yet. Its notes are a brief for the Step Type Builder.
+
+| Property             | Value                                                         |
+| -------------------- | ------------------------------------------------------------- |
+| `step_type`          | `step_type_needed`                                            |
+| `type`               | `transform`                                                   |
+| Status               | active                                                        |
+| Version              | 1                                                             |
+| Children             | None                                                          |
+| Runs in File Utility | No File Utility compiler; File Utility lists it as a blocker. |
+
+**Params**
+
+| Param            | Control  | Label               | Notes |
+| ---------------- | -------- | ------------------- | ----- |
+| `operation`      | textarea | What this step does |       |
+| `inputs`         | textarea | Inputs              |       |
+| `outputs`        | textarea | Outputs             |       |
+| `rules`          | textarea | Rules               |       |
+| `example`        | textarea | Example             |       |
+| `suggested_type` | textarea | Suggested step type |       |
+| `code_location`  | text     | Code location       |       |
+
+**English template**
+
+```text
+Step type needed: {{orEmpty param.operation "describe what this step does."}}
+```
 
 ## 2. Legacy step types
 

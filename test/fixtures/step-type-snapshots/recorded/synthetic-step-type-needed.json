@@ -1,0 +1,263 @@
+{
+  "entries": [
+    {
+      "id": "ref-wd",
+      "number": "1",
+      "level": 0,
+      "branchLabel": "Root"
+    },
+    {
+      "id": "needed-filled",
+      "number": "2",
+      "level": 0,
+      "branchLabel": "Root"
+    },
+    {
+      "id": "needed-blank",
+      "number": "3",
+      "level": 0,
+      "branchLabel": "Root"
+    }
+  ],
+  "steps": [
+    {
+      "id": "ref-wd",
+      "stepType": "reference_source",
+      "english": "Reference source file \"wd\" as \"wd\":",
+      "autoNotes": "",
+      "developer": "Excel:\n=wd\n\nSQL Server:\nSELECT * FROM [wd] AS [wd]\n\nPython (pandas):\ndf = sources[\"wd\"].copy()",
+      "formulas": {
+        "excel": "=wd",
+        "sql": "SELECT * FROM [wd] AS [wd]",
+        "python": "df = sources[\"wd\"].copy()",
+        "notes": []
+      },
+      "editorHtml": "<div class=\"selected-source-only-builder\"><div class=\"guided-builder\"><h4>Reference Source</h4><label>Source File<button type=\"button\" class=\"visual-picker-trigger-button source-token \" data-open-mini-picker=\"source\" data-param-name=\"source_file\" data-picker-source=\"\" data-source-key=\"wd\" style=\"--source-color:#b3f5ff\"><span class=\"source-color-dot\" aria-hidden=\"true\"></span><span class=\"visual-picker-trigger-copy\"><strong>WD_Workers</strong><small>wd</small></span><span aria-hidden=\"true\">⌄</span></button></label><label>Source Alias<input data-param=\"source_alias\" value=\"wd\"></label></div></div>",
+      "textImport": {
+        "ok": true,
+        "stepType": "reference_source",
+        "params": {
+          "source_file": "wd",
+          "source_alias": "wd"
+        }
+      },
+      "normalizedStep": {
+        "step_type": "reference_source",
+        "type": "source",
+        "title": "Reference Source",
+        "params": {
+          "source_file": "wd",
+          "source_alias": "wd"
+        }
+      }
+    },
+    {
+      "id": "needed-filled",
+      "stepType": "step_type_needed",
+      "english": "Step type needed: Count IT0027 records per employee and keep employees with more than one.",
+      "autoNotes": "",
+      "developer": "Step type needed: Count IT0027 records per employee and keep employees with more than one. Rules: 1. Count rows per Worker ID. 2. Keep counts above 1.",
+      "formulas": {
+        "lead": "Step type needed: Count IT0027 records per employee and keep employees with more than one. Rules: 1. Count rows per Worker ID. 2. Keep counts above 1."
+      },
+      "editorHtml": "<div class=\"selected-source-only-builder\"><div class=\"guided-builder\"><h4>Step Type Needed</h4><label>What this step does<textarea data-param=\"operation\" placeholder=\"Count IT0027 records per employee and keep employees with more than one.\" required>Count IT0027 records per employee and keep employees with more than one.</textarea></label><label>Inputs<textarea data-param=\"inputs\" aria-describedby=\"atlas-inputs-hint\">wd: Worker ID, Status</textarea><small id=\"atlas-inputs-hint\" class=\"hint\">The data set and the columns it reads.</small></label><label>Outputs<textarea data-param=\"outputs\" aria-describedby=\"atlas-outputs-hint\">Adds Record Count. Removes rows.</textarea><small id=\"atlas-outputs-hint\" class=\"hint\">Columns created or changed, and whether rows are added, removed or merged.</small></label><label>Rules<textarea data-param=\"rules\" aria-describedby=\"atlas-rules-hint\">1. Count rows per Worker ID. 2. Keep counts above 1.</textarea><small id=\"atlas-rules-hint\" class=\"hint\">Numbered plain-English rules, including keep and tie rules.</small></label><label>Example<textarea data-param=\"example\" aria-describedby=\"atlas-example-hint\">| Worker ID | Record Count | | 1001 | 2 |</textarea><small id=\"atlas-example-hint\" class=\"hint\">A small before and after table with made-up values.</small></label><label>Suggested step type<textarea data-param=\"suggested_type\" aria-describedby=\"atlas-suggested-type-hint\">Count Records (transform, scriptRole column). Closest: Remove Duplicates, which can&#39;t count.</textarea><small id=\"atlas-suggested-type-hint\" class=\"hint\">A name, category and script role, plus the closest existing type and why it doesn't fit.</small></label><label>Code location<input data-param=\"code_location\" value=\"f1 lines 12-18\" aria-describedby=\"atlas-code-location-hint\"><small id=\"atlas-code-location-hint\" class=\"hint\">File, cell and lines the work came from.</small></label></div></div><div class=\"step-type-brief-actions\"><button type=\"button\" class=\"btn secondary small\" data-copy-step-type-brief>Copy brief for Step Type Builder</button><span class=\"hint\" role=\"status\" aria-live=\"polite\" data-step-type-brief-status></span></div>",
+      "textImport": {
+        "ok": false
+      },
+      "normalizedStep": {
+        "step_type": "step_type_needed",
+        "type": "transform",
+        "title": "Step Type Needed",
+        "params": {
+          "operation": "Count IT0027 records per employee and keep employees with more than one.",
+          "inputs": "wd: Worker ID, Status",
+          "outputs": "Adds Record Count. Removes rows.",
+          "rules": "1. Count rows per Worker ID. 2. Keep counts above 1.",
+          "example": "| Worker ID | Record Count |\n| 1001 | 2 |",
+          "suggested_type": "Count Records (transform, scriptRole column). Closest: Remove Duplicates, which can't count.",
+          "code_location": "f1 lines 12-18"
+        }
+      }
+    },
+    {
+      "id": "needed-blank",
+      "stepType": "step_type_needed",
+      "english": "Step type needed: describe what this step does.",
+      "autoNotes": "",
+      "developer": "Step type needed: describe what this step does.",
+      "formulas": {
+        "lead": "Step type needed: describe what this step does."
+      },
+      "editorHtml": "<div class=\"selected-source-only-builder\"><div class=\"guided-builder\"><h4>Step Type Needed</h4><label>What this step does<textarea data-param=\"operation\" placeholder=\"Count IT0027 records per employee and keep employees with more than one.\" required></textarea></label><label>Inputs<textarea data-param=\"inputs\" aria-describedby=\"atlas-inputs-hint\"></textarea><small id=\"atlas-inputs-hint\" class=\"hint\">The data set and the columns it reads.</small></label><label>Outputs<textarea data-param=\"outputs\" aria-describedby=\"atlas-outputs-hint\"></textarea><small id=\"atlas-outputs-hint\" class=\"hint\">Columns created or changed, and whether rows are added, removed or merged.</small></label><label>Rules<textarea data-param=\"rules\" aria-describedby=\"atlas-rules-hint\"></textarea><small id=\"atlas-rules-hint\" class=\"hint\">Numbered plain-English rules, including keep and tie rules.</small></label><label>Example<textarea data-param=\"example\" aria-describedby=\"atlas-example-hint\"></textarea><small id=\"atlas-example-hint\" class=\"hint\">A small before and after table with made-up values.</small></label><label>Suggested step type<textarea data-param=\"suggested_type\" aria-describedby=\"atlas-suggested-type-hint\"></textarea><small id=\"atlas-suggested-type-hint\" class=\"hint\">A name, category and script role, plus the closest existing type and why it doesn't fit.</small></label><label>Code location<input data-param=\"code_location\" value=\"\" aria-describedby=\"atlas-code-location-hint\"><small id=\"atlas-code-location-hint\" class=\"hint\">File, cell and lines the work came from.</small></label></div></div><div class=\"step-type-brief-actions\"><button type=\"button\" class=\"btn secondary small\" data-copy-step-type-brief>Copy brief for Step Type Builder</button><span class=\"hint\" role=\"status\" aria-live=\"polite\" data-step-type-brief-status></span></div>",
+      "textImport": {
+        "ok": false
+      },
+      "normalizedStep": {
+        "step_type": "step_type_needed",
+        "type": "transform",
+        "title": "Step Type Needed",
+        "params": {}
+      }
+    }
+  ],
+  "preview": [
+    {
+      "step": "1",
+      "stepId": "reference_source_wd",
+      "branch": "Root",
+      "analyst": "Reference source file \"WD_Workers\" as \"wd\":",
+      "developer": "Excel:\n=wd\n\nSQL Server:\nSELECT * FROM [WD_Workers] AS [wd]\n\nPython (pandas):\ndf = sources[\"wd\"].copy()",
+      "notes": "Generated automatically from the source files selected in Sources & Fields.",
+      "level": 0,
+      "source": "wd"
+    },
+    {
+      "step": "2",
+      "stepId": "reference_source_sap",
+      "branch": "Root",
+      "analyst": "Reference source file \"SAP_HI0256\" as \"sap\":",
+      "developer": "Excel:\n=sap\n\nSQL Server:\nSELECT * FROM [SAP_HI0256] AS [sap]\n\nPython (pandas):\ndf = sources[\"sap\"].copy()",
+      "notes": "Generated automatically from the source files selected in Sources & Fields.",
+      "level": 0,
+      "source": "sap"
+    },
+    {
+      "step": "3",
+      "stepId": "ref-wd",
+      "branch": "Root",
+      "analyst": "Reference source file \"wd\" as \"wd\":",
+      "developer": "Excel:\n=wd\n\nSQL Server:\nSELECT * FROM [wd] AS [wd]\n\nPython (pandas):\ndf = sources[\"wd\"].copy()",
+      "notes": "",
+      "level": 0,
+      "source": "wd"
+    },
+    {
+      "step": "4",
+      "stepId": "needed-filled",
+      "branch": "Root",
+      "analyst": "Step type needed: Count IT0027 records per employee and keep employees with more than one.",
+      "developer": "Step type needed: Count IT0027 records per employee and keep employees with more than one. Rules: 1. Count rows per Worker ID. 2. Keep counts above 1.",
+      "notes": "",
+      "level": 0,
+      "source": ""
+    },
+    {
+      "step": "5",
+      "stepId": "needed-blank",
+      "branch": "Root",
+      "analyst": "Step type needed: describe what this step does.",
+      "developer": "Step type needed: describe what this step does.",
+      "notes": "",
+      "level": 0,
+      "source": ""
+    }
+  ],
+  "sqlScript": "-- Step type needed placeholders - SQL Server audit query\n-- Exported from ATLAS Align on 2026-11-16. 5 enabled steps; disabled steps are left out.\n-- Generated from Developer Logic. Review the code and test it on sample data before relying on the results.\n--\n-- TODO: 2 steps could not be converted and are skipped below:\n--   - Step 4: Step type needed: Count IT0027 records per employee and keep employees with more than one. Rules: 1. Count rows per Worker ID. 2. Keep counts above 1.\n--   - Step 5: Step type needed: describe what this step does.\n--\n-- Review:\n--   - The audit does not list the columns of wd, sap, so those steps use SELECT *. Check for columns selected twice.\n--\n-- Source tables (replace these names if your tables are named differently):\n--   - [WD_Workers]: wd\n--   - [SAP_HI0256]: sap\n--   - [wd]\n\nWITH\n-- Step 1: Reference wd\n-- Reference source file \"WD_Workers\" as \"wd\":\nstep_1 AS (\n  SELECT * FROM [WD_Workers] AS [wd]\n),\n\n-- Step 2: Reference sap\n-- Reference source file \"SAP_HI0256\" as \"sap\":\nstep_2 AS (\n  SELECT * FROM [SAP_HI0256] AS [sap]\n),\n\n-- Step 3: Reference Source\n-- Reference source file \"wd\" as \"wd\":\nstep_3 AS (\n  SELECT * FROM [wd] AS [wd]\n)\n\n-- TODO (step type needed) Step 4: Step Type Needed\n-- Step type needed: Count IT0027 records per employee and keep employees with more than one.\n-- Reason: Step type needed: Count IT0027 records per employee and keep employees with more than one. Rules: 1. Count rows per Worker ID. 2. Keep counts above 1.\n\n-- TODO (step type needed) Step 5: Step Type Needed\n-- Step type needed: describe what this step does.\n-- Reason: Step type needed: describe what this step does.\n\nSELECT *\nFROM step_3;\n",
+  "pythonScript": "# Step type needed placeholders - Python (pandas) audit script\n# Exported from ATLAS Align on 2026-11-16. 5 enabled steps; disabled steps are left out.\n# Generated from Developer Logic. Review the code and test it on sample data before relying on the results.\n#\n# TODO: 2 steps could not be converted and are skipped below:\n#   - Step 4: Step type needed: Count IT0027 records per employee and keep employees with more than one. Rules: 1. Count rows per Worker ID. 2. Keep counts above 1.\n#   - Step 5: Step type needed: describe what this step does.\n#\n# Before running: fill in SOURCE_PATHS and OUTPUT_PATH below.\n# Requires pandas and numpy, plus openpyxl to read or write Excel files.\n\nimport sys\nfrom pathlib import Path\n\nimport numpy as np\nimport pandas as pd\n\n# -----------------------------------------------------------------------------\n# Required variables: set these paths before running\n# -----------------------------------------------------------------------------\n# Source files to read, one per source the audit uses (.csv, .txt, .xlsx, .xls).\nSOURCE_PATHS = {\n    \"wd\": \"\",\n    \"sap\": \"\",\n}\n\n# File to write the audit results to (.csv or .xlsx).\nOUTPUT_PATH = \"\"\n\n# -----------------------------------------------------------------------------\n# Reading and writing files\n# -----------------------------------------------------------------------------\nEXCEL_EXTENSIONS = {\".xlsx\", \".xlsm\", \".xls\"}\nTEXT_EXTENSIONS = {\".csv\", \".txt\"}\n\n\ndef check_paths():\n    \"\"\"Stops with a message when a required path is blank or a file is missing.\"\"\"\n    blank = [f\"SOURCE_PATHS[{name!r}]\" for name, path in SOURCE_PATHS.items() if not path]\n    if not OUTPUT_PATH:\n        blank.append(\"OUTPUT_PATH\")\n    if blank:\n        sys.exit(\"Set these paths at the top of the script: \" + \", \".join(blank))\n    missing = [path for path in SOURCE_PATHS.values() if not Path(path).is_file()]\n    if missing:\n        sys.exit(\"These source files were not found: \" + \", \".join(missing))\n\n\ndef read_source(path):\n    \"\"\"Reads a source file, choosing the reader from its extension.\"\"\"\n    extension = Path(path).suffix.lower()\n    if extension in EXCEL_EXTENSIONS:\n        return pd.read_excel(path)\n    if extension in TEXT_EXTENSIONS:\n        return pd.read_csv(path)\n    sys.exit(f\"{path}: use a .csv, .txt, .xlsx or .xls file.\")\n\n\ndef write_output(df, path):\n    \"\"\"Writes the results, choosing the writer from the file extension.\"\"\"\n    extension = Path(path).suffix.lower()\n    if extension in EXCEL_EXTENSIONS:\n        df.to_excel(path, index=False)\n    elif extension in TEXT_EXTENSIONS:\n        df.to_csv(path, index=False)\n    else:\n        sys.exit(f\"{path}: OUTPUT_PATH must end in .csv or .xlsx.\")\n\n\n# -----------------------------------------------------------------------------\n# Audit logic\n# -----------------------------------------------------------------------------\ndef run_audit(sources):\n    \"\"\"Runs the audit steps in order and returns the results.\"\"\"\n    # Step 1: Reference wd\n    # Reference source file \"WD_Workers\" as \"wd\":\n    df = sources[\"wd\"].copy()\n\n    # Step 2: Reference sap\n    # Reference source file \"SAP_HI0256\" as \"sap\":\n    df = sources[\"sap\"].copy()\n\n    # Step 3: Reference Source\n    # Reference source file \"wd\" as \"wd\":\n    df = sources[\"wd\"].copy()\n\n    # TODO (step type needed) Step 4: Step Type Needed\n    # Step type needed: Count IT0027 records per employee and keep employees with more than one.\n    # Reason: Step type needed: Count IT0027 records per employee and keep employees with more than one. Rules: 1. Count rows per Worker ID. 2. Keep counts above 1.\n\n    # TODO (step type needed) Step 5: Step Type Needed\n    # Step type needed: describe what this step does.\n    # Reason: Step type needed: describe what this step does.\n\n    return df\n\n\ndef main():\n    check_paths()\n    sources = {name: read_source(path) for name, path in SOURCE_PATHS.items()}\n    results = run_audit(sources)\n    write_output(results, OUTPUT_PATH)\n    print(f\"Wrote {len(results):,} rows to {OUTPUT_PATH}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+  "qtest": [
+    {
+      "code": "E",
+      "title": "Output Suppression and Data Quality",
+      "rows": [
+        {
+          "testType": "Manual test: step type needed",
+          "testPurpose": "",
+          "sourceRule": "Step type needed: Count IT0027 records per employee and keep employees with more than one.",
+          "testDataScenario": "",
+          "testActionSteps": "1. Identify or stage the source record(s) needed for this scenario.\n2. Run or refresh the Step type needed placeholders audit in ATLAS.\n3. Search for the relevant record or organization.\n4. Review the ATLAS result and displayed source/enrichment fields.\n5. Compare the ATLAS result to the source records and document evidence.",
+          "atlasExpectedOutcome": "Manual test: step type needed. Count IT0027 records per employee and keep employees with more than one.",
+          "sourceDataExpectedOutcome": "Check the source data by hand until this step has a step type.",
+          "comments": "",
+          "number": 1
+        },
+        {
+          "testType": "Manual test: step type needed",
+          "testPurpose": "",
+          "sourceRule": "Step type needed: describe what this step does.",
+          "testDataScenario": "",
+          "testActionSteps": "1. Identify or stage the source record(s) needed for this scenario.\n2. Run or refresh the Step type needed placeholders audit in ATLAS.\n3. Search for the relevant record or organization.\n4. Review the ATLAS result and displayed source/enrichment fields.\n5. Compare the ATLAS result to the source records and document evidence.",
+          "atlasExpectedOutcome": "Manual test: step type needed.",
+          "sourceDataExpectedOutcome": "Check the source data by hand until this step has a step type.",
+          "comments": "",
+          "number": 2
+        }
+      ]
+    },
+    {
+      "code": "G",
+      "title": "End-to-End, Refresh and Regression Validation",
+      "rows": [
+        {
+          "testType": "Integration",
+          "testPurpose": "",
+          "sourceRule": "Reference source file \"WD_Workers\" as \"wd\":",
+          "testDataScenario": "",
+          "testActionSteps": "1. Identify or stage the source record(s) needed for this scenario.\n2. Run or refresh the Step type needed placeholders audit in ATLAS.\n3. Search for the relevant record or organization.\n4. Review the ATLAS result and displayed source/enrichment fields.\n5. Compare the ATLAS result to the source records and document evidence.",
+          "atlasExpectedOutcome": "The audit run loads source file \"WD_Workers\" with current data.",
+          "sourceDataExpectedOutcome": "Source file \"WD_Workers\" is available, current, and contains the expected columns.",
+          "comments": "Generated automatically from the source files selected in Sources & Fields.",
+          "number": 3
+        },
+        {
+          "testType": "Integration",
+          "testPurpose": "",
+          "sourceRule": "Reference source file \"SAP_HI0256\" as \"sap\":",
+          "testDataScenario": "",
+          "testActionSteps": "1. Identify or stage the source record(s) needed for this scenario.\n2. Run or refresh the Step type needed placeholders audit in ATLAS.\n3. Search for the relevant record or organization.\n4. Review the ATLAS result and displayed source/enrichment fields.\n5. Compare the ATLAS result to the source records and document evidence.",
+          "atlasExpectedOutcome": "The audit run loads source file \"SAP_HI0256\" with current data.",
+          "sourceDataExpectedOutcome": "Source file \"SAP_HI0256\" is available, current, and contains the expected columns.",
+          "comments": "Generated automatically from the source files selected in Sources & Fields.",
+          "number": 4
+        },
+        {
+          "testType": "Integration",
+          "testPurpose": "",
+          "sourceRule": "Reference source file \"wd\" as \"wd\":",
+          "testDataScenario": "",
+          "testActionSteps": "1. Identify or stage the source record(s) needed for this scenario.\n2. Run or refresh the Step type needed placeholders audit in ATLAS.\n3. Search for the relevant record or organization.\n4. Review the ATLAS result and displayed source/enrichment fields.\n5. Compare the ATLAS result to the source records and document evidence.",
+          "atlasExpectedOutcome": "The audit run loads source file \"wd\" with current data.",
+          "sourceDataExpectedOutcome": "Source file \"wd\" is available, current, and contains the expected columns.",
+          "comments": "",
+          "number": 5
+        }
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "key": "audit.display.none|display-fields|display-fields||||display-add",
+      "severity": "warning",
+      "message": "No Display Fields selected"
+    },
+    {
+      "key": "audit.logic.step-type-rules|needed-blank:code_step_type_needed|steps|needed-blank|||",
+      "severity": "warning",
+      "message": "Step Type Needed step needs attention"
+    },
+    {
+      "key": "audit.logic.step-type-rules|needed-blank:required-operation|steps|needed-blank||operation|param:operation",
+      "severity": "warning",
+      "message": "Step Type Needed step needs attention"
+    },
+    {
+      "key": "audit.logic.step-type-rules|needed-filled:code_step_type_needed|steps|needed-filled|||",
+      "severity": "warning",
+      "message": "Step Type Needed step needs attention"
+    },
+    {
+      "key": "audit.assignments.assigned-missing|assigned|overview|||assignments.assigned|assignment-assigned",
+      "severity": "warning",
+      "message": "Assigned analyst is missing"
+    },
+    {
+      "key": "audit.assignments.backup-missing|backup|overview|||assignments.backup|assignment-backup",
+      "severity": "warning",
+      "message": "Backup analyst is missing"
+    },
+    {
+      "key": "audit.assignments.developer-missing|developer|overview|||assignments.developer|assignment-developer",
+      "severity": "warning",
+      "message": "Developer is missing"
+    }
+  ]
+}
