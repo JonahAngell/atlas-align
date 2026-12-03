@@ -39,15 +39,15 @@ export const SETUP_KINDS = new Set([
   "alias",
 ]);
 
-const NAME_PARAMS = new Set([
+export const NAME_PARAMS = new Set([
   "field_name",
   "left_field",
   "right_field",
   "compare_field_name",
 ]);
-const CREATED_PARAMS = new Set(["column_name", "output_column"]);
+export const CREATED_PARAMS = new Set(["column_name", "output_column"]);
 
-const parse = (value) => {
+export const parseParam = (value) => {
   if (typeof value !== "string" || !/^\s*[[{]/.test(value)) return value;
   try {
     return JSON.parse(value);
@@ -57,7 +57,7 @@ const parse = (value) => {
 };
 
 /** Every column name inside a parsed *_json param. */
-function jsonNames(value, out = []) {
+export function jsonNames(value, out = []) {
   if (Array.isArray(value)) value.forEach((v) => jsonNames(v, out));
   else if (value && typeof value === "object")
     for (const [key, inner] of Object.entries(value)) {
@@ -95,7 +95,7 @@ export function inventedNames(result, facts, code = "") {
     for (const [key, value] of Object.entries(params)) {
       if (NAME_PARAMS.has(key)) check(value, `step ${step.ref} ${key}`);
       else if (key.endsWith("_json"))
-        for (const name of jsonNames(parse(value)))
+        for (const name of jsonNames(parseParam(value)))
           check(name, `step ${step.ref} ${key}`);
     }
     // What a step creates is known to the steps after it.
@@ -154,7 +154,7 @@ const IGNORED_PARAMS = new Set(STEP_REF_PARAMS);
 
 /** A param value in comparable form: JSON parsed, ids dropped. */
 function canonical(value) {
-  const parsed = parse(value);
+  const parsed = parseParam(value);
   const strip = (v) =>
     Array.isArray(v)
       ? v.map(strip)

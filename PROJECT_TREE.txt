@@ -473,7 +473,8 @@
 │   │   │   ├── round-trip.js
 │   │   │   ├── scan.js
 │   │   │   ├── signature.js
-│   │   │   └── translation.js
+│   │   │   ├── translation.js
+│   │   │   └── validate.js
 │   │   ├── cache.js
 │   │   ├── client.js
 │   │   ├── config.js
@@ -632,6 +633,7 @@
 │   ├── ai-export-sandbox.test.js
 │   ├── ai-round-trip.test.js
 │   ├── ai-routes.test.js
+│   ├── ai-validate.test.js
 │   ├── app-version-git-hook.test.js
 │   ├── app-version-sync.test.js
 │   ├── atlas-audit-issues.test.js

@@ -77,7 +77,7 @@ export function oracleTranslate(
       title: step.title || "",
       params: withRefs(step.params, refs),
       spans: spans[step.id] || [],
-      confidence: 1,
+      confidence: "high",
       note: "",
     })),
     untranslated: untranslatedOutside(factsFor(language, code), spans, file),
@@ -108,8 +108,9 @@ function untranslatedOutside(facts, spans, file) {
     {
       spans: groups,
       kind: "io",
-      reason: "Reads source files and writes the results.",
-      suggestion: "ATLAS loads sources and writes results itself.",
+      reason:
+        "Reads source files and writes the results. ATLAS loads sources and writes results itself.",
+      suggestion: "ignore",
     },
   ];
 }

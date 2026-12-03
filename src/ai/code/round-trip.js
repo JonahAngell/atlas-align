@@ -22,7 +22,9 @@ const LABELS = {
   unions: "union",
 };
 
-const STEP_HEADER = /^\s*(?:--|#)\s*Step\s+(\d+(?:\.\d+)*)\b/;
+// "-- Step 2.1: …", and for skipped steps "-- TODO (skipped) Step 2.1: …".
+const STEP_HEADER =
+  /^\s*(?:--|#)\s*(?:TODO \([^)]*\)\s+)?Step\s+(\d+(?:\.\d+)*)\b/;
 
 /** Line → step id for exported code, from its "Step 2.1" comments. */
 function exportedLineSteps(code, stepNumbers) {

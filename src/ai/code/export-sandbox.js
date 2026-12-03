@@ -88,10 +88,8 @@ const asText = (value) =>
  * The audit is copied, so the caller's object is never changed. `today`
  * fixes the export date in the header, for fixtures.
  */
-export function exportAuditCode(
-  audit,
-  { timeoutMs = 5000, today = null } = {},
-) {
+/** A node:vm context with ATLAS's step type runtime and state.audit set. */
+function auditContext(audit, today) {
   const copy = structuredClone(audit || {});
   let counter = 0;
   const context = vm.createContext({
@@ -106,6 +104,14 @@ export function exportAuditCode(
   for (const script of list) script.runInContext(context);
   catalog.runInContext(context);
   Object.assign(context, helpers(copy));
+  return context;
+}
+
+export function exportAuditCode(
+  audit,
+  { timeoutMs = 5000, today = null } = {},
+) {
+  const context = auditContext(audit, today);
   return {
     sql: asText(
       vm.runInContext("buildAuditSqlScript()", context, { timeout: timeoutMs }),
@@ -126,4 +132,35 @@ export function exportAuditCode(
       ),
     ),
   };
+}
+
+/**
+ * Runs the step type runtime on each step of `audit`: its English, its
+ * Developer Logic formulas and its definition's validation issues. Returns
+ * { [stepId]: { english, formulas, issues } or { error } }. Used to check
+ * translated steps before anyone sees them (plan §3.5).
+ */
+export function renderAuditSteps(audit, { timeoutMs = 5000 } = {}) {
+  const context = auditContext(audit, null);
+  return JSON.parse(
+    vm.runInContext(
+      `JSON.stringify(Object.fromEntries(state.audit.steps.map((step) => {
+        try {
+          const runtime = ATLASStepTypeRuntime;
+          if (!runtime.definitionFor(step))
+            return [step.id, { error: "No step type definition." }];
+          const formulas = runtime.formulas(step);
+          return [step.id, {
+            english: String(runtime.english(step) ?? ""),
+            formulas: formulas ? { sql: String(formulas.sql ?? ""), python: String(formulas.python ?? "") } : null,
+            issues: runtime.validate(step) || [],
+          }];
+        } catch (error) {
+          return [step.id, { error: String(error?.message || error) }];
+        }
+      })))`,
+      context,
+      { timeout: timeoutMs },
+    ),
+  );
 }
