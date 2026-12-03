@@ -189,6 +189,254 @@ function atlasCodeImportOutcomeMessage(outcome) {
   );
 }
 
+// ---- Building the audit (tested in node) ---------------------------------------
+
+/** Params that name another step; the translation holds that step's ref. */
+const ATLAS_CODE_IMPORT_STEP_REF_PARAMS = [
+  "parent_if_step_id",
+  "inverse_of_step_id",
+  "source_reference_id",
+  "right_source_reference_id",
+];
+
+/**
+ * Refs of the steps that will be saved: included, every ancestor saved, and
+ * an ELSE step's IF / THEN step saved.
+ */
+function atlasCodeImportSavedRefs(steps, include) {
+  const byRef = new Map((steps || []).map((step) => [step.ref, step]));
+  const saved = new Set();
+  for (const { step } of atlasCodeImportStepTree(steps)) {
+    if (!include.has(step.ref)) continue;
+    if (
+      step.parentRef &&
+      byRef.has(step.parentRef) &&
+      !saved.has(step.parentRef)
+    )
+      continue;
+    const ifRef = step.params?.parent_if_step_id;
+    if (step.step_type === "else" && byRef.has(ifRef) && !saved.has(ifRef))
+      continue;
+    saved.add(step.ref);
+  }
+  return saved;
+}
+
+/** The audit name to suggest: the first file's name, else a plain default. */
+function atlasCodeImportDefaultName(files) {
+  const named = (files || []).find((file) => String(file.name || "").trim());
+  return named
+    ? String(named.name)
+        .replace(/\.[A-Za-z0-9]+$/, "")
+        .replace(/[_-]+/g, " ")
+        .trim()
+        .slice(0, 120) || "Audit from code"
+    : "Audit from code";
+}
+
+/** Spans grouped by file: [{ fileName, fileSha256, spans: [{ cell, from, to }] }]. */
+function atlasCodeImportOrigins(spans, viewFiles, hashes) {
+  const only = viewFiles?.length === 1 ? viewFiles[0].id : null;
+  const byFile = new Map();
+  for (const span of spans || []) {
+    const id = span?.file || only;
+    const file = viewFiles?.find((f) => f.id === id);
+    if (!file) continue;
+    if (!byFile.has(id))
+      byFile.set(id, {
+        fileName: file.name,
+        fileSha256: hashes?.[id] || "",
+        spans: [],
+      });
+    byFile.get(id).spans.push({
+      cell: span.cell ?? 1,
+      from: span.from,
+      to: span.to ?? span.from,
+    });
+  }
+  return [...byFile.values()];
+}
+
+/**
+ * A new draft audit from the reviewed translation. Holds no code (C3): each
+ * step keeps metadata.codeOrigin with file names, SHA-256 hashes and line
+ * spans. The audit keeps what the review flagged, for the code-import issue
+ * rules: untranslated items, comment mismatches and round-trip notes.
+ *
+ * options: { name, hashes: { f1: sha }, newId(prefix), now, legacyType(stepType) }
+ */
+function atlasCodeImportBuildAudit(outcome, include, viewFiles, options = {}) {
+  const newId = options.newId || ((prefix) => `${prefix}_${Math.random()}`);
+  const result = outcome?.result || {};
+  const steps = result.steps || [];
+  const saved = atlasCodeImportSavedRefs(steps, include);
+  const notes = atlasCodeImportNotes(outcome?.roundTrip);
+  const ids = new Map();
+  for (const step of steps)
+    if (saved.has(step.ref)) ids.set(step.ref, newId("step"));
+
+  const sources = [];
+  const fields = [];
+  for (const source of result.sources || []) {
+    if (source.origin?.kind === "cte") continue;
+    const name = String(source.origin?.name || source.codeName || "").trim();
+    if (!name) continue;
+    const alias = String(source.codeName || name).trim();
+    sources.push({
+      id: newId("source"),
+      name,
+      sourceFile: name,
+      alias,
+      description: "",
+    });
+    for (const field of source.fields || [])
+      fields.push({
+        id: newId("field"),
+        name: field,
+        rawFieldName: field,
+        sourceFile: name,
+        sourceAlias: alias,
+      });
+  }
+
+  const auditSteps = [];
+  for (const { step } of atlasCodeImportStepTree(steps)) {
+    if (!saved.has(step.ref)) continue;
+    const params = { ...(step.params || {}) };
+    for (const key of ATLAS_CODE_IMPORT_STEP_REF_PARAMS)
+      if (
+        typeof params[key] === "string" &&
+        steps.some((s) => s.ref === params[key])
+      )
+        params[key] = ids.get(params[key]) || "";
+    const parentId = step.parentRef ? ids.get(step.parentRef) || null : null;
+    const held = outcome?.held?.[step.ref] || [];
+    auditSteps.push({
+      id: ids.get(step.ref),
+      enabled: true,
+      parentId,
+      branchType: parentId
+        ? step.branch === "else"
+          ? "else"
+          : "then"
+        : "root",
+      sortOrder: auditSteps.length + 1,
+      title: step.title || "",
+      type: options.legacyType?.(step.step_type) || step.step_type,
+      step_type: step.step_type,
+      source:
+        params.source_file ||
+        params.left_source ||
+        params.union_left_source ||
+        "",
+      field:
+        params.field_name || params.column_name || params.output_column || "",
+      action: outcome?.english?.[step.ref] || "",
+      notes: "",
+      conditions: [],
+      params,
+      ...(params.inverse_of_step_id
+        ? { inverseOfStepId: params.inverse_of_step_id }
+        : {}),
+      metadata: {
+        codeOrigin: {
+          files: atlasCodeImportOrigins(step.spans, viewFiles, options.hashes),
+          confidence: step.confidence || null,
+          ...(held.length ? { held: [...held] } : {}),
+          ...(notes[step.ref]?.length
+            ? { roundTripNotes: [...notes[step.ref]] }
+            : {}),
+        },
+      },
+    });
+  }
+
+  const files = (viewFiles || []).map((file) => ({
+    fileName: file.name,
+    fileSha256: options.hashes?.[file.id] || "",
+  }));
+  return {
+    id: newId("audit"),
+    name:
+      String(options.name || "").trim() ||
+      atlasCodeImportDefaultName(viewFiles),
+    purpose: "",
+    status: "Draft",
+    sources,
+    fields,
+    displayFields: [],
+    steps: auditSteps,
+    metadata: {
+      codeImport: {
+        importedAt: options.now || new Date().toISOString(),
+        promptVersion: outcome?.promptVersion || "",
+        model: outcome?.model || "",
+        summary: result.summary || "",
+        files,
+        untranslated: (result.untranslated || []).map((item) => ({
+          kind: item.kind,
+          reason: item.reason || "",
+          suggestion: item.suggestion || "",
+          files: atlasCodeImportOrigins(item.spans, viewFiles, options.hashes),
+        })),
+        // Lines only: the model's wording of a comment or code can quote it.
+        discrepancies: (result.discrepancies || []).map((item) => ({
+          files: atlasCodeImportOrigins(item.spans, viewFiles, options.hashes),
+        })),
+        roundTrip: outcome?.roundTrip
+          ? {
+              headline: outcome.roundTrip.headline || "",
+              general: [...(outcome.roundTrip.general || [])],
+            }
+          : null,
+        notSaved: steps.length - saved.size,
+      },
+    },
+  };
+}
+
+/** "From q.sql, lines 3–9" for a saved step, or "" when it has no origin. */
+function atlasCodeOriginLabel(step) {
+  const file = step?.metadata?.codeOrigin?.files?.[0];
+  const span = file?.spans?.[0];
+  if (!file || !span) return "";
+  const cell = file.spans.some((s) => (s.cell ?? 1) !== 1)
+    ? `, cell ${span.cell}`
+    : "";
+  const lines =
+    span.to && span.to !== span.from
+      ? `lines ${span.from}–${span.to}`
+      : `line ${span.from}`;
+  const more =
+    file.spans.length - 1 + (step.metadata.codeOrigin.files.length - 1);
+  return `From ${file.fileName}${cell}, ${lines}${more > 0 ? ` and ${more} more` : ""}`;
+}
+
+/** The Logic Builder chip for a step imported from code. */
+function atlasCodeOriginChip(step) {
+  const label = atlasCodeOriginLabel(step);
+  return label
+    ? `<span class="code-origin-chip" title="Translated from code. ATLAS keeps the file name and lines, not the code.">${atlasCodeImportIcon("file-code")}<span>${atlasCodeImportEsc(label)}</span></span>`
+    : "";
+}
+
+/** SHA-256 of each file's text, by file id. */
+async function atlasCodeImportHashes(files) {
+  const hashes = {};
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) return hashes;
+  for (let i = 0; i < files.length; i += 1) {
+    const digest = await subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(files[i].text),
+    );
+    hashes[`f${i + 1}`] = [...new Uint8Array(digest)]
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+  return hashes;
+}
+
 // ---- Availability ----------------------------------------------------------------
 
 /** Reads /api/ai/status once. Code import shows only when it's on. */
@@ -269,6 +517,8 @@ function atlasOpenCodeImport() {
     include: new Set(),
     answers: {},
     confirmLeave: false,
+    auditName: "",
+    saving: false,
   };
   const root = document.createElement("div");
   root.className = "code-import-backdrop";
@@ -458,6 +708,10 @@ async function atlasCodeImportPoll() {
     atlasCodeImport.viewFiles = atlasCodeImportViewFiles(
       atlasCodeImportPayloadFiles(),
     );
+    if (!atlasCodeImport.auditName)
+      atlasCodeImport.auditName = atlasCodeImportDefaultName(
+        atlasCodeImport.viewFiles.filter((_f, i) => atlasCodeImport.files[i]),
+      );
   } else if (body.status !== "cancelled") {
     atlasCodeImport.error = atlasCodeImportOutcomeMessage(body);
     if (!rerun) atlasCodeImport.phase = "summary";
@@ -478,6 +732,82 @@ function atlasCodeImportCancelJob() {
   atlasCodeImport.rerunning = false;
   if (!rerun) atlasCodeImport.phase = "summary";
   atlasRenderCodeImport();
+}
+
+/** Connect sources, create the draft audit, then open it. */
+async function atlasCodeImportSave() {
+  const s = atlasCodeImport;
+  if (!s?.outcome || s.saving) return;
+  const name = String(s.auditName || "").trim();
+  if (!name) {
+    s.error = "Enter a name for the audit.";
+    atlasRenderCodeImport();
+    return document.getElementById("codeImportAuditName")?.focus();
+  }
+  s.saving = true;
+  s.error = "";
+  atlasRenderCodeImport();
+  const root = atlasCodeImportRoot();
+  try {
+    const payload = atlasCodeImportPayloadFiles();
+    const audit = atlasCodeImportBuildAudit(s.outcome, s.include, s.viewFiles, {
+      name,
+      hashes: await atlasCodeImportHashes(payload),
+      newId: typeof uid === "function" ? uid : undefined,
+      legacyType: (stepType) =>
+        (typeof ATLASStepTypeRuntime !== "undefined" &&
+          ATLASStepTypeRuntime.definitionFor?.({ step_type: stepType })
+            ?.legacyType) ||
+        stepType,
+    });
+    const label =
+      s.viewFiles.map((file) => file.name).join(", ") || "pasted code";
+    // The source review opens its own dialog, under this one.
+    if (root) root.hidden = true;
+    const documents = await atlasReviewImportSources({}, [audit], label);
+    if (!atlasCodeImport) return;
+    if (!documents) {
+      if (root) root.hidden = false;
+      s.saving = false;
+      s.error =
+        "Source review was cancelled, so nothing was saved. Your review is still here.";
+      atlasRenderCodeImport();
+      atlasCodeImportFocusSave();
+      return;
+    }
+    const result = await atlasImportAuditDocuments(
+      documents,
+      `Imported from code: ${label}`,
+    );
+    const created =
+      result.imported?.[0]?.auditId ||
+      result.imported?.[0]?.audit?.id ||
+      documents[0].id;
+    if (result.failed?.length && !result.imported?.length)
+      throw new Error(
+        result.failed[0]?.error || "The server didn't accept the audit.",
+      );
+    const steps = documents[0].steps.length;
+    atlasCloseCodeImport();
+    await atlasLoadDatabaseAudit(created);
+    showSection("steps");
+    status(
+      `Created draft audit "${name}" with ${steps} step${steps === 1 ? "" : "s"} from code. Check its sources and steps next.`,
+      "ok",
+    );
+  } catch (error) {
+    if (!atlasCodeImport) return;
+    if (root) root.hidden = false;
+    s.saving = false;
+    s.error = `The audit wasn't created: ${error.message} Your review is still here, so you can try again.`;
+    atlasRenderCodeImport();
+    atlasCodeImportFocusSave();
+  }
+}
+
+/** Focus goes back to the save button when the workspace comes back. */
+function atlasCodeImportFocusSave() {
+  atlasCodeImportRoot()?.querySelector("[data-code-import-save]")?.focus();
 }
 
 async function atlasCodeImportAddFiles(fileList) {
@@ -620,6 +950,7 @@ function atlasCodeImportStepCard(step, depth, outcome) {
   const lineHit =
     s.selected?.kind === "line" && s.selected.steps?.includes(step.ref);
   const included = s.include.has(step.ref);
+  const orphan = included && !s.savedRefs?.has(step.ref);
   const spans = (step.spans || [])
     .map((span) => atlasCodeImportSpanLabel(span, s.viewFiles))
     .join("; ");
@@ -636,7 +967,8 @@ ${english ? `<p class="code-import-step-english">${atlasCodeImportEsc(english)}<
 ${held.length ? `<div class="code-import-step-held">${atlasCodeImportIcon("warning")}<div><strong>Needs edit</strong><ul>${held.map((r) => `<li>${atlasCodeImportEsc(r)}</li>`).join("")}</ul></div></div>` : ""}
 ${notes.length ? `<div class="code-import-step-notes">${atlasCodeImportIcon("feedback")}<div><strong>Round trip</strong><ul>${notes.map((n) => `<li>${atlasCodeImportEsc(n)}</li>`).join("")}</ul></div></div>` : ""}
 ${step.note ? `<p class="code-import-step-why"><strong>Why:</strong> ${atlasCodeImportEsc(step.note)}</p>` : ""}
-<p class="code-import-step-spans">${spans ? `From ${atlasCodeImportEsc(spans)}` : "No code lines linked"}</p></li>`;
+<p class="code-import-step-spans">${spans ? `From ${atlasCodeImportEsc(spans)}` : "No code lines linked"}</p>
+${orphan ? `<p class="code-import-step-orphan">${atlasCodeImportIcon("warning")}<span>Won't be saved: ${step.step_type === "else" ? "its IF / THEN step" : "its parent step"} isn't included.</span></p>` : ""}</li>`;
 }
 
 /**
@@ -762,6 +1094,8 @@ function atlasCodeImportCodePane(outcome) {
 function atlasCodeImportReviewView() {
   const s = atlasCodeImport;
   const outcome = s.outcome;
+  s.savedRefs = atlasCodeImportSavedRefs(outcome.result.steps, s.include);
+  const saveCount = s.savedRefs.size;
   const counts = atlasCodeImportTabCounts(outcome);
   const steps = outcome.result.steps || [];
   const allHeld =
@@ -780,12 +1114,12 @@ function atlasCodeImportReviewView() {
   const banner = allHeld
     ? `<div class="code-import-notice" role="status">${atlasCodeImportIcon("warning")}<span>None of the steps could be checked. Answer the questions or fix them in the Logic Builder after import.</span></div>`
     : "";
-  return `${banner}<div class="code-import-summary"><p>${atlasCodeImportEsc(outcome.result.summary || "")}</p><p class="code-import-hint">${atlasCodeImportEsc(outcome.roundTrip?.headline || "The round trip check runs on a single file with one code cell.")} ${s.include.size} of ${counts.all} steps included.</p></div>
+  return `${banner}<div class="code-import-summary"><p>${atlasCodeImportEsc(outcome.result.summary || "")}</p><p class="code-import-hint">${atlasCodeImportEsc(outcome.roundTrip?.headline || "The round trip check runs on a single file with one code cell.")} <span role="status">${saveCount} of ${counts.all} steps will be saved.</span></p></div>
 <div class="code-import-review">
 <div class="code-import-code" role="region" aria-label="Code, with each line's translation status. Use the arrow keys to move and Enter to show a line's steps." tabindex="0" data-code-import-code>${atlasCodeImportCodePane(outcome)}</div>
 <div class="code-import-side"><div class="code-import-tabs" role="tablist" aria-label="Filter the translation">${tabs}</div><div class="code-import-panel" id="codeImportPanel" role="tabpanel" aria-labelledby="codeImportTab-${s.tab}">${atlasCodeImportRightPane(outcome)}</div></div>
 </div>
-<div class="code-import-actions"><button type="button" class="btn secondary" data-code-import-close data-code-import-focus>Close</button></div>`;
+<div class="code-import-save"><div class="code-import-field"><label for="codeImportAuditName">Audit name</label><input id="codeImportAuditName" type="text" maxlength="120" data-code-import-name value="${atlasCodeImportEsc(s.auditName)}" aria-describedby="codeImportSaveHint" /></div><p class="code-import-hint" id="codeImportSaveHint">Creates a draft audit. You'll connect its sources next. The audit keeps a list of the code that wasn't translated, by line number, for follow-up.</p><div class="code-import-actions"><button type="button" class="btn secondary" data-code-import-close data-code-import-focus>Close</button><button type="button" class="btn primary" data-code-import-save${!saveCount || s.saving || s.rerunning ? ' disabled aria-describedby="codeImportSaveReason"' : ""}${s.saving ? ' aria-busy="true"' : ""}>${s.saving ? "Creating draft audit…" : `Create draft audit (${saveCount} step${saveCount === 1 ? "" : "s"})`}</button></div>${!saveCount ? '<p class="code-import-hint" id="codeImportSaveReason">Include at least one step to create an audit.</p>' : s.rerunning ? '<p class="code-import-hint" id="codeImportSaveReason">Wait for the updated translation to finish.</p>' : ""}</div>`;
 }
 
 function atlasCodeImportResetPanelScroll() {
@@ -846,6 +1180,7 @@ function atlasCodeImportOnClick(event) {
   }
   if (t.closest("[data-code-import-leave]")) return atlasCloseCodeImport();
   if (t.closest("[data-code-import-check]")) return atlasCodeImportCheck();
+  if (t.closest("[data-code-import-save]")) return atlasCodeImportSave();
   if (t.closest("[data-code-import-back]")) {
     atlasCodeImport.phase = "add";
     atlasCodeImport.error = "";
@@ -905,6 +1240,8 @@ function atlasCodeImportOnInput(event) {
   if (!atlasCodeImport) return;
   const t = event.target;
   if (t.matches?.("[data-code-import-paste]")) atlasCodeImport.pasted = t.value;
+  else if (t.matches?.("[data-code-import-name]"))
+    atlasCodeImport.auditName = t.value;
   else if (t.matches?.("[data-code-import-answer]"))
     atlasCodeImport.answers[t.dataset.codeImportAnswer] = t.value;
 }

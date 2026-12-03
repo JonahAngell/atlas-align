@@ -192,3 +192,198 @@ test("the step tree puts THEN steps under their parent", async () => {
     ],
   );
 });
+
+const SAVE_OUTCOME = {
+  promptVersion: "atlas-code-1",
+  model: "anthropic/claude-sonnet-4-6",
+  english: { T1: 'Reference source file "Workers"', T2: "IF …", T3: "ELSE …" },
+  held: { T2: ["Choose the right column."] },
+  roundTrip: {
+    headline: "Structural match: 2 of 3 steps.",
+    notes: { "step::T2": ["The code joins on two keys."] },
+    general: [],
+  },
+  result: {
+    summary: "Active workers",
+    sources: [
+      {
+        ref: "S1",
+        codeName: "wd",
+        origin: { kind: "table", name: "Workers" },
+        fields: ["Status", "ID"],
+      },
+      {
+        ref: "S2",
+        codeName: "step_1",
+        origin: { kind: "cte", name: "step_1" },
+        fields: [],
+      },
+    ],
+    steps: [
+      {
+        ref: "T1",
+        parentRef: null,
+        branch: null,
+        step_type: "reference_source",
+        title: "Reference Workers",
+        params: { source_file: "Workers", source_alias: "wd" },
+        spans: [{ file: "f1", cell: 1, from: 1, to: 2 }],
+        confidence: "high",
+      },
+      {
+        ref: "T2",
+        parentRef: "T1",
+        branch: "then",
+        step_type: "if_then",
+        title: "Status check",
+        params: { source_file: "Workers", conditions_json: "[]" },
+        spans: [{ file: "f1", cell: 1, from: 3, to: 4 }],
+        confidence: "low",
+      },
+      {
+        ref: "T3",
+        parentRef: "T1",
+        branch: "else",
+        step_type: "else",
+        title: "Else",
+        params: { parent_if_step_id: "T2" },
+        spans: [{ file: "f1", cell: 1, from: 5, to: 5 }],
+        confidence: "medium",
+      },
+    ],
+    untranslated: [
+      {
+        kind: "io",
+        reason: "Writes the results to a file.",
+        suggestion: "ignore",
+        spans: [{ file: "f1", cell: 1, from: 9, to: 9 }],
+      },
+    ],
+    discrepancies: [
+      {
+        comment: "Says active only",
+        code: "WHERE [Status] <> 'X'",
+        followed: "code",
+        spans: [{ file: "f1", cell: 1, from: 3, to: 3 }],
+      },
+    ],
+    questions: [],
+  },
+};
+const SAVE_FILES = [{ id: "f1", name: "workers.sql", cells: [{ index: 1 }] }];
+
+function buildAudit(context, include) {
+  context.__outcome = SAVE_OUTCOME;
+  context.__files = SAVE_FILES;
+  context.__include = include;
+  return plain(
+    run(
+      context,
+      `(() => { let n = 0; return atlasCodeImportBuildAudit(__outcome, new Set(__include), __files, {
+        name: " Workers check ", hashes: { f1: "abc123" }, now: "2026-12-03T00:00:00Z",
+        newId: (prefix) => prefix + "_" + (++n), legacyType: (t) => "legacy-" + t,
+      }); })()`,
+    ),
+  );
+}
+
+test("the built audit keeps steps, tree, refs and where each came from", async () => {
+  const context = await loadApp();
+  const audit = buildAudit(context, ["T1", "T2", "T3"]);
+  assert.equal(audit.name, "Workers check");
+  assert.equal(audit.status, "Draft");
+  assert.deepEqual(
+    audit.sources.map((s) => [s.name, s.alias]),
+    [["Workers", "wd"]],
+  );
+  assert.deepEqual(
+    audit.fields.map((f) => f.name),
+    ["Status", "ID"],
+  );
+  const [ref, cond, other] = audit.steps;
+  assert.equal(ref.branchType, "root");
+  assert.equal(ref.type, "legacy-reference_source");
+  assert.equal(ref.action, 'Reference source file "Workers"');
+  assert.equal(cond.parentId, ref.id);
+  assert.equal(cond.branchType, "then");
+  assert.equal(other.branchType, "else");
+  assert.equal(other.params.parent_if_step_id, cond.id);
+  assert.deepEqual(cond.metadata.codeOrigin, {
+    files: [
+      {
+        fileName: "workers.sql",
+        fileSha256: "abc123",
+        spans: [{ cell: 1, from: 3, to: 4 }],
+      },
+    ],
+    confidence: "low",
+    held: ["Choose the right column."],
+    roundTripNotes: ["The code joins on two keys."],
+  });
+  assert.deepEqual(audit.metadata.codeImport.files, [
+    { fileName: "workers.sql", fileSha256: "abc123" },
+  ]);
+  assert.equal(
+    audit.metadata.codeImport.untranslated[0].reason,
+    "Writes the results to a file.",
+  );
+  // No code text is kept, even the model's description of a mismatch.
+  assert.ok(!JSON.stringify(audit).includes("WHERE"));
+  assert.deepEqual(audit.metadata.codeImport.discrepancies, [
+    {
+      files: [
+        {
+          fileName: "workers.sql",
+          fileSha256: "abc123",
+          spans: [{ cell: 1, from: 3, to: 3 }],
+        },
+      ],
+    },
+  ]);
+});
+
+test("a step is saved only when its parent and IF / THEN step are", async () => {
+  const context = await loadApp();
+  assert.deepEqual(
+    buildAudit(context, ["T2", "T3"]).steps,
+    [],
+    "children of an excluded parent are left out",
+  );
+  const noIf = buildAudit(context, ["T1", "T3"]);
+  assert.deepEqual(
+    noIf.steps.map((s) => s.title),
+    ["Reference Workers"],
+  );
+  assert.equal(noIf.metadata.codeImport.notSaved, 2);
+});
+
+test("the From code chip names the file and lines", async () => {
+  const context = await loadApp();
+  context.__step = {
+    metadata: {
+      codeOrigin: {
+        files: [
+          {
+            fileName: "q.sql",
+            spans: [
+              { cell: 1, from: 3, to: 9 },
+              { cell: 1, from: 12, to: 12 },
+            ],
+          },
+        ],
+      },
+    },
+  };
+  assert.equal(
+    run(context, "atlasCodeOriginLabel(__step)"),
+    "From q.sql, lines 3–9 and 1 more",
+  );
+  assert.equal(run(context, "atlasCodeOriginLabel({})"), "");
+  assert.equal(
+    run(
+      context,
+      "atlasCodeImportDefaultName([{ name: '' }, { name: 'dcl_loa-90.sql' }])",
+    ),
+    "dcl loa 90",
+  );
+});

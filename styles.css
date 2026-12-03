@@ -6114,7 +6114,7 @@ body.dark .code-import-backdrop {
 
 .code-import-code {
   overflow: auto;
-  background: var(--surface2);
+  background: var(--surface);
 }
 
 .code-import-side {
@@ -6164,6 +6164,10 @@ body.dark .code-import-backdrop {
 
 .code-import-line:hover {
   background: var(--accent2);
+}
+.code-import-line:hover .code-import-lineno,
+.code-import-line.is-selected .code-import-lineno {
+  color: var(--text);
 }
 
 .code-import-line.is-selected {
@@ -6285,13 +6289,14 @@ body.dark .code-import-backdrop {
     border-color 120ms ease-out;
 }
 
+/* The background stays put, so muted text on it keeps 4.5:1. */
 .code-import-step:hover {
-  background: var(--surface2);
+  border-color: var(--primary);
 }
 
 .code-import-step.is-selected {
-  background: var(--accent2);
   border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
 }
 
 .code-import-step.is-held {
@@ -6389,6 +6394,40 @@ body.dark .code-import-backdrop {
 .code-import-goto {
   align-self: flex-start;
 }
+.code-import-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.code-import-save .code-import-field {
+  flex: 1 1 18rem;
+}
+.code-import-save .code-import-field input {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+.code-import-save .code-import-hint {
+  flex: 1 1 18rem;
+}
+.code-import-step-orphan {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--ci-warn);
+  font-size: 0.875rem;
+}
+.code-import-step-orphan .app-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
 .code-import-empty {
   margin: 0;
   padding: 1rem;
@@ -6398,6 +6437,10 @@ body.dark .code-import-backdrop {
 .code-import-backdrop :focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+/* Hidden while the source review dialog is open over it. */
+.code-import-backdrop[hidden] {
+  display: none;
 }
 
 @keyframes code-import-fade {
@@ -14068,6 +14111,27 @@ body.dark .created-column-token {
   .condition-join-option span {
     transition: none;
   }
+}
+
+
+/* Steps imported from code: where they came from (no code is stored) */
+.code-origin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.code-origin-chip .app-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
 }
 #page-export {
   --export-gap: 1rem;
