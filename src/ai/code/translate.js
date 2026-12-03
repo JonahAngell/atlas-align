@@ -12,7 +12,8 @@ import { codeFacts } from "./facts/index.js";
 import { findSecrets, maskCode, secretMessage } from "./scan.js";
 import { fixMessage, translateMessages } from "./prompt.js";
 import { roundTrip, factsFor } from "./round-trip.js";
-import { resultToAudit } from "./translation.js";
+import { renderAuditSteps } from "./export-sandbox.js";
+import { resultToAudit, stepId } from "./translation.js";
 import { addUncovered, checkShape, validateTranslation } from "./validate.js";
 
 export const TRANSLATE_LIMITS = Object.freeze({
@@ -101,8 +102,8 @@ const coverageProblems = (uncovered, names) =>
  * - onStage(stage): progress, one of TRANSLATE_STAGES
  * - signal: AbortSignal to cancel
  *
- * Returns { status, result, held, roundTrip, model, usage, attempts,
- * latencyMs }. status is an AI_STATUS. Throws TranslateError for input it
+ * Returns { status, result, held, english, roundTrip, model, usage,
+ * attempts, latencyMs }. status is an AI_STATUS. Throws TranslateError for input it
  * refuses (secrets, too large).
  */
 export async function translateCode({
@@ -245,8 +246,19 @@ export async function translateCode({
     }
   }
 
+  // English for each step, so the review can show it without an open audit.
+  const english = {};
+  try {
+    const rendered = renderAuditSteps(resultToAudit(translated).audit);
+    for (const step of translated.steps)
+      english[step.ref] = rendered[stepId(step.ref)]?.english || "";
+  } catch (_error) {
+    // The review falls back to each step's title.
+  }
+
   return done(AI_STATUS.ok, {
     result: translated,
+    english,
     held: final.held,
     droppedSpans: final.droppedSpans,
     roundTrip: trip,

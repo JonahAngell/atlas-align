@@ -300,6 +300,7 @@ test("code import runs a job the owner can poll, and logs counts only", async ()
     assert.equal(body.promptVersion, "atlas-code-1");
     assert.equal(body.result.steps[0].step_type, "reference_source");
     assert.match(body.roundTrip.headline, /Structural match/);
+    assert.match(body.english.T1, /Workers/);
     const entry = logs.find((l) => l.message === "ai code import");
     assert.equal(entry.steps, 1);
     assert.ok(!JSON.stringify(logs).includes("Workers"));

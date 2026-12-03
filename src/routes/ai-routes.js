@@ -216,6 +216,7 @@ export function createAiRouter({
       if (outcome.status === "ok") {
         body.result = outcome.result;
         body.held = outcome.held;
+        body.english = outcome.english;
         body.roundTrip = outcome.roundTrip;
         body.model = outcome.model;
       } else body.detail = DETAILS[outcome.status] || DETAILS.unavailable;

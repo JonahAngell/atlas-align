@@ -1055,6 +1055,8 @@ function renderMyAudits() {
     button.hidden = !canCreateAudit;
     button.disabled = !canCreateAudit;
   });
+  if (typeof atlasSyncCodeImportButton === "function")
+    atlasSyncCodeImportButton();
   const importLabel = $("importCurrentFileLabel");
   if (importLabel) {
     importLabel.hidden = !canCreateAudit;

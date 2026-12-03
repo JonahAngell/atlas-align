@@ -262,7 +262,8 @@
 │   ├── 28-validation-runner.js
 │   ├── 29-export-dashboard.js
 │   ├── 30-deep-links.js
-│   └── 31-audit-execution.js
+│   ├── 31-audit-execution.js
+│   └── 32-code-import.js
 ├── local-db
 │   ├── init-local-db.sh
 │   └── seed.sql
@@ -672,6 +673,7 @@
 │   ├── authorization-role-matrix.test.js
 │   ├── boot-loader.test.js
 │   ├── code-export.test.js
+│   ├── code-import-ui.test.js
 │   ├── complete-statements-preview.test.js
 │   ├── condition-action-matrix.test.js
 │   ├── copilot-agent.test.js

@@ -128,6 +128,7 @@ test("a good reply becomes a validated result with a round trip", async () => {
   assert.equal(client.sent[0].maxTokens, 16000);
   assert.equal(outcome.result.steps.length, result.steps.length);
   assert.deepEqual(outcome.held, {});
+  assert.ok(outcome.result.steps.every((s) => outcome.english[s.ref]));
   assert.equal(outcome.roundTrip.matched, outcome.roundTrip.total);
   assert.equal(outcome.usage.prompt_tokens, 100);
 });
